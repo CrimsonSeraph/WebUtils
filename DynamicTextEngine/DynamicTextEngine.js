@@ -1,0 +1,270 @@
+/*
+ * Copyright (c) 2026 CrimsonSeraph(ltyy.leoyu@gmail.com)
+ * SPDX-License-Identifier: MIT
+ */
+
+(function () {
+    // 语义类型与颜色映射（支持 data-type 属性）
+    const TYPE_COLOR_MAP = {
+        'warning': '#f97316',   // 橙色
+        'error': '#dc2626', // 红色
+        'success': '#10b981',   // 绿色
+        'info': '#3b82f6',  // 蓝色
+        'muted': '#6c757d'  // 灰色
+    };
+    const DEFAULT_MONO_COLOR = '#2c5f8a';   // 单色文本默认颜色
+    const DEFAULT_SEGMENT_COLOR = '#3b82f6';    // 多色片段默认颜色
+
+    // 抖动速度映射表（data-speed 属性值 -> 动画周期秒数）
+    const SPEED_MAP = {
+        'fastest': 0.2,
+        'fast': 0.35,
+        'faster': 0.5,
+        'medium': 0.8,
+        'slower': 1.2,
+        'slow': 1.8
+    };
+    const DEFAULT_SPEED_KEY = 'medium';
+    const DEFAULT_SPEED_VALUE = SPEED_MAP[DEFAULT_SPEED_KEY];
+
+    // 乱码字符池（默认）
+    const DEFAULT_CHAR_POOL = "!@%￥……@￥*#&$%?+~|<>;:{}[]=+-_";
+
+    // 渐变色默认颜色序列（未提供 data-colors 时使用）
+    const DEFAULT_GRADIENT_COLORS = ['#3b82f6', '#8b5cf6', '#ec489a', '#f97316', '#3b82f6'];
+
+    // 独立抖动字符的随机延迟范围（秒）
+    const INDIVIDUAL_DELAY_RANGE = 0.4;
+    const INDIVIDUAL_DURATION_FACTOR_MIN = 0.85;
+    const INDIVIDUAL_DURATION_FACTOR_MAX = 1.35; // 实际为 +0.5 范围，逻辑: duration * (0.85 + random*0.5)
+
+    // ======================== 工具函数 ========================
+    /**
+     * 应用单色文本颜色（根据 data-color 或 data-type 或默认值）
+     * @param {HTMLElement} element - 目标元素
+     */
+    function apply_mono_color(element) {
+        let final_color = null;
+        const color_attr = element.getAttribute('data-color');
+        const type_attr = element.getAttribute('data-type');
+
+        if (color_attr) {
+            final_color = color_attr;
+        } else if (type_attr && TYPE_COLOR_MAP[type_attr]) {
+            final_color = TYPE_COLOR_MAP[type_attr];
+        } else {
+            final_color = DEFAULT_MONO_COLOR;
+        }
+        element.style.color = final_color;
+    }
+
+    /**
+     * 为 .color-segment 元素设置颜色
+     * 优先级：data-color > data-type > 默认蓝色
+     */
+    function init_color_segments() {
+        document.querySelectorAll('.color-segment').forEach(segment => {
+            if (segment.style.color) return;    // 已有内联样式则跳过
+            let seg_color = segment.getAttribute('data-color');
+            let seg_type = segment.getAttribute('data-type');
+            if (seg_color) {
+                segment.style.color = seg_color;
+            } else if (seg_type && TYPE_COLOR_MAP[seg_type]) {
+                segment.style.color = TYPE_COLOR_MAP[seg_type];
+            } else {
+                segment.style.color = DEFAULT_SEGMENT_COLOR;
+            }
+        });
+    }
+
+    /**
+     * 动态生成渐变色动画（@keyframes）并应用到 .changing-color 元素
+     */
+    function init_changing_colors() {
+        const changers = document.querySelectorAll('.changing-color');
+        changers.forEach((el, idx) => {
+            if (el.dataset.animationApplied === 'true') return;
+
+            let colors_str = el.getAttribute('data-colors');
+            let duration = el.getAttribute('data-duration') || '3s';
+            let color_array = [];
+
+            if (colors_str) {
+                color_array = colors_str.split(',').map(c => c.trim());
+            } else {
+                color_array = [...DEFAULT_GRADIENT_COLORS];
+            }
+            if (color_array.length < 2) color_array.push('#3b82f6', '#a855f7');
+
+            // 生成唯一动画名称
+            const anim_name = `changingColorAnim_${idx}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+            let keyframes = `@keyframes ${anim_name} { `;
+            const step = 100 / (color_array.length - 1);
+            color_array.forEach((color, i) => {
+                const percent = i * step;
+                keyframes += `${percent}% { color: ${color}; } `;
+            });
+            keyframes += `100% { color: ${color_array[0]}; } }`;
+
+            const style_sheet = document.createElement('style');
+            style_sheet.textContent = keyframes;
+            document.head.appendChild(style_sheet);
+
+            el.style.animation = `${anim_name} ${duration} infinite ease-in-out`;
+            el.dataset.animationApplied = 'true';
+        });
+    }
+
+    /**
+     * 初始化整体抖动（.shake-global）
+     * 使用 data-speed 控制速度，映射到 SPEED_MAP
+     */
+    function init_global_shake() {
+        const global_shakers = document.querySelectorAll('.shake-global');
+        global_shakers.forEach(el => {
+            if (el.dataset.shakeProcessed === 'true') return;
+            let speed_attr = el.getAttribute('data-speed');
+            let duration = SPEED_MAP[speed_attr] || DEFAULT_SPEED_VALUE;
+            el.style.animation = `globalShake ${duration}s infinite ease-in-out`;
+            el.dataset.shakeProcessed = 'true';
+        });
+    }
+
+    /**
+     * 初始化独立字符抖动（.shake-individual）
+     * 将文本拆分为独立 span，每个 span 应用随机延迟和轻微随机时长
+     */
+    function init_individual_shake() {
+        const individual_shakers = document.querySelectorAll('.shake-individual');
+        individual_shakers.forEach(el => {
+            if (el.dataset.individualProcessed === 'true') return;
+            const speed_attr = el.getAttribute('data-speed');
+            let base_duration = SPEED_MAP[speed_attr] || DEFAULT_SPEED_VALUE;
+            const original_html = el.innerHTML;
+            if (el.querySelector('.indi-char')) return;
+
+            const text_content = el.textContent;
+            if (!text_content) return;
+            const chars = text_content.split('');
+            if (chars.length === 0) return;
+
+            const fragment = document.createDocumentFragment();
+            chars.forEach(ch => {
+                const span = document.createElement('span');
+                span.className = 'indi-char';
+                span.style.display = 'inline-block';
+                if (ch === ' ') {
+                    span.textContent = '\u00A0';    // 保留空格占位
+                    span.style.whiteSpace = 'pre';
+                } else {
+                    span.textContent = ch;
+                }
+                // 随机延迟 0 ~ 0.4s
+                const random_delay = (Math.random() * INDIVIDUAL_DELAY_RANGE).toFixed(2) + 's';
+                // 时长浮动 ±25% 左右 (0.85 ~ 1.35)
+                const final_duration = base_duration * (INDIVIDUAL_DURATION_FACTOR_MIN + Math.random() * 0.5);
+                span.style.animation = `individualShake ${final_duration}s infinite ease-in-out`;
+                span.style.animationDelay = random_delay;
+                fragment.appendChild(span);
+            });
+            el.innerHTML = '';
+            el.appendChild(fragment);
+            el.dataset.individualProcessed = 'true';
+        });
+    }
+
+    /**
+     * 从字符池中随机取一个字符
+     * @param {string} pool - 字符池字符串
+     * @returns {string} 随机字符
+     */
+    function get_random_char_from_pool(pool) {
+        if (!pool || pool.length === 0) return "�";
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    /**
+     * 将原始文本混淆为乱码
+     * @param {string} original - 原始文本
+     * @param {string} charset - 乱码字符集
+     * @returns {string} 混淆后的文本
+     */
+    function obfuscate_text(original, charset) {
+        const pool = (charset && charset.length > 0) ? charset : DEFAULT_CHAR_POOL;
+        let result = '';
+        for (let i = 0; i < original.length; i++) {
+            const char = original[i];
+            if (char === ' ' || char === '\n' || char === '\t') {
+                result += char;
+            } else {
+                result += get_random_char_from_pool(pool);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 应用乱码效果（.obfuscated-text[data-obfuscate="true"]）
+     * 检查父级是否有 data-deobfuscate="true" 来决定是否显示原文
+     */
+    function apply_obfuscation() {
+        const obfuscated_elements = document.querySelectorAll('.obfuscated-text[data-obfuscate="true"]');
+        obfuscated_elements.forEach(el => {
+            let is_deobfuscated = false;
+            let parent = el.parentElement;
+            while (parent) {
+                if (parent.hasAttribute && parent.getAttribute('data-deobfuscate') === 'true') {
+                    is_deobfuscated = true;
+                    break;
+                }
+                parent = parent.parentElement;
+            }
+
+            let original_text = el.getAttribute('data-original-text');
+            if (!original_text) {
+                original_text = el.textContent;
+                el.setAttribute('data-original-text', original_text);
+            }
+
+            if (is_deobfuscated) {
+                if (el.textContent !== original_text) {
+                    el.textContent = original_text;
+                }
+                el.classList.add('deobfuscated-clean');
+                return;
+            }
+
+            let charset = el.getAttribute('data-charset') || DEFAULT_CHAR_POOL;
+            const obfuscated_content = obfuscate_text(original_text, charset);
+            if (el.textContent !== obfuscated_content) {
+                el.textContent = obfuscated_content;
+            }
+            el.classList.remove('deobfuscated-clean');
+        });
+    }
+
+    /**
+     * 主入口：初始化所有效果
+     */
+    function init_all_effects() {
+        // 单色文本
+        document.querySelectorAll('.mono-color').forEach(el => {
+            if (!el.style.color) apply_mono_color(el);
+        });
+        // 多色片段
+        init_color_segments();
+        // 渐变动画
+        init_changing_colors();
+        // 整体抖动
+        init_global_shake();
+        // 独立字符抖动
+        init_individual_shake();
+        // 乱码混淆（需最后执行，避免干扰其他效果）
+        apply_obfuscation();
+    }
+
+    // 监听 DOM 加载完成
+    window.addEventListener('DOMContentLoaded', () => {
+        init_all_effects();
+    });
+})();

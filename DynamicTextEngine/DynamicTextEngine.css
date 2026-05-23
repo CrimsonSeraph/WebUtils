@@ -1,0 +1,274 @@
+/*
+ * Copyright (c) 2026 CrimsonSeraph(ltyy.leoyu@gmail.com)
+ * SPDX-License-Identifier: MIT
+ */
+
+/* ======================== 自定义属性 ======================== */
+:root {
+    /* 颜色 */
+    --bg-gradient-start: rgba(246, 249, 252, 1);
+    --bg-gradient-end: rgba(238, 242, 245, 1);
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --card-border: rgba(0, 0, 0, 0.02);
+    --shadow-color: rgba(0, 0, 0, 0.08);
+    --text-primary: rgba(30, 42, 58, 1);
+    --text-secondary: rgba(74, 98, 122, 1);
+    --accent-blue: rgba(59, 130, 246, 1);
+    --accent-dark: rgba(15, 43, 61, 1);
+    --divider-light: rgba(203, 219, 224, 1);
+    /* 字体 */
+    --font-family-base: system-ui, 'Segoe UI', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+    /* 间距与圆角 */
+    --border-radius-card: 2rem;
+    --border-radius-demo: 1.2rem;
+    --spacing-lg: 2rem;
+    --spacing-md: 1.5rem;
+    --spacing-sm: 0.75rem;
+    /* 动画过渡 */
+    --transition-default: all 0.2s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family-base);
+    background: linear-gradient(145deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+    padding: 2rem;
+    color: var(--text-primary);
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ======================== 头部区域 ======================== */
+.hero {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+h1 {
+    font-size: 2.4rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #2c3e66, #1a2a3f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.subtitle-wrapper {
+    margin-bottom: 2.5rem;
+}
+
+.subtitle-badge {
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--divider-light);
+    display: inline-block;
+    padding-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* ======================== 卡片布局 ======================== */
+.card {
+    background: var(--card-bg);
+    backdrop-filter: blur(2px);
+    border-radius: var(--border-radius-card);
+    box-shadow: 0 12px 28px var(--shadow-color), 0 0 0 1px var(--card-border);
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    transition: var(--transition-default);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+    border-left: 6px solid var(--accent-blue);
+    padding-left: 1rem;
+}
+
+.card-icon {
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.card-title {
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--accent-dark);
+    margin: 0;
+}
+
+.card-tag {
+    font-size: 0.75rem;
+    font-weight: normal;
+    background: rgba(233, 237, 242, 0.8);
+    padding: 0.2rem 0.7rem;
+    border-radius: 30px;
+    color: #2c4b6e;
+}
+
+/* 演示网格布局 */
+.demo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.demo-card {
+    background: white;
+    border-radius: var(--border-radius-demo);
+    padding: 1.2rem 1.8rem;
+    min-width: 220px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(233, 237, 242, 1);
+    transition: 0.1s;
+}
+
+.demo-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #5b7c9c;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px dashed #dce3ec;
+    display: inline-block;
+}
+
+.effect-text {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+.hint-text {
+    font-size: 0.7rem;
+    margin-top: 8px;
+    color: #6c7a8e;
+}
+
+/* 抖动区域专用布局 */
+.shake-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.shake-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+/* ======================== 动画关键帧 ======================== */
+@keyframes globalShake {
+    0% {
+        transform: translate(0px, 0px) rotate(0deg);
+    }
+
+    15% {
+        transform: translate(-2px, 1px) rotate(-0.5deg);
+    }
+
+    30% {
+        transform: translate(2px, -1px) rotate(0.5deg);
+    }
+
+    45% {
+        transform: translate(-1px, -1px) rotate(-0.3deg);
+    }
+
+    60% {
+        transform: translate(1px, 2px) rotate(0.3deg);
+    }
+
+    75% {
+        transform: translate(-1px, 0px) rotate(-0.2deg);
+    }
+
+    90% {
+        transform: translate(1px, -1px) rotate(0.2deg);
+    }
+
+    100% {
+        transform: translate(0,0) rotate(0);
+    }
+}
+
+@keyframes individualShake {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+
+    20% {
+        transform: translate(-1.5px, 1.2px) rotate(-1deg);
+    }
+
+    40% {
+        transform: translate(1.8px, -0.8px) rotate(1deg);
+    }
+
+    60% {
+        transform: translate(-0.8px, -1.2px) rotate(-0.8deg);
+    }
+
+    80% {
+        transform: translate(1.2px, 1px) rotate(0.8deg);
+    }
+
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+}
+
+/* 辅助样式 */
+.deobfuscate-box {
+    background: rgba(240, 243, 248, 1);
+    border-radius: 16px;
+    padding: 0.8rem 1rem;
+    margin: 0.5rem 0;
+}
+
+.obfuscated-text {
+    font-family: monospace;
+    letter-spacing: 0.5px;
+}
+
+/* 页脚 */
+.global-footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 0.8rem;
+    color: #5d7184;
+    padding-bottom: 1rem;
+}
+
+/* 响应式微调 */
+@media (max-width: 768px) {
+    body {
+        padding: 1rem;
+    }
+
+    .card {
+        padding: 1rem 1.2rem;
+    }
+
+    .demo-card {
+        min-width: 180px;
+        padding: 1rem;
+    }
+
+    .effect-text {
+        font-size: 1rem;
+    }
+}

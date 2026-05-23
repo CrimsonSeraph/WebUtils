@@ -1,0 +1,32 @@
+# 顶级配置
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.{html,htm}]
+charset = utf-8
+
+[*.{css,scss}]
+charset = utf-8
+
+[*.{js,mjs,cjs}]
+charset = utf-8
+
+[*.{json,jsonc}]
+charset = utf-8
+
+[*.md]
+charset = utf-8
+trim_trailing_whitespace = false   # 保留 Markdown 行尾空格（用于换行）
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.txt]
+charset = utf-8

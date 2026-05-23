@@ -1,0 +1,188 @@
+<!-- Copyright (c) 2026 CrimsonSeraph(ltyy.leoyu@gmail.com) -->
+<!-- SPDX-License-Identifier: MIT -->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>动态文本特效引擎</title>
+    <link rel="stylesheet" href="DynamicTextEngine.css">
+</head>
+<body>
+    <div class="container">
+        <header class="hero">
+            <h1>✨ 动态文本特效引擎</h1>
+            <div class="subtitle-wrapper">
+                <span class="subtitle-badge">单色 · 多色 · 渐变变色 · 抖动(整体/独立) · 乱码/无效化 · 速度调节</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- 单色文本卡片 -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🎨</span>
+                    <h2 class="card-title">单色文本</h2>
+                    <span class="card-tag">纯色区块，支持自定义颜色 / 语义标签(警告/错误等)</span>
+                </div>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <div class="demo-label">🔴 标记为 red</div>
+                        <div class="effect-text mono-color" data-color="red">警告：服务器连接超时</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">⚠️ 警告类型 (warning 默认橙色)</div>
+                        <div class="effect-text mono-color" data-type="warning">磁盘空间不足，请及时清理</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">💚 成功类型 (success 默认绿色)</div>
+                        <div class="effect-text mono-color" data-type="success">文件上传成功！</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🎲 无标记 → 默认优雅蓝色</div>
+                        <div class="effect-text mono-color">这是一段默认单色文本</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🌈 自定义十六进制</div>
+                        <div class="effect-text mono-color" data-color="#d23669">浪漫樱花粉自定义颜色</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 多色文本卡片 -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🌈</span>
+                    <h2 class="card-title">多色文本</h2>
+                    <span class="card-tag">一段文字中多段不同颜色，灵活组合</span>
+                </div>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <div class="demo-label">✨ 渐变多色拼接</div>
+                        <div class="effect-text">
+                            <span class="color-segment" data-color="#3b82f6">【现代】</span>
+                            <span class="color-segment" data-color="#ef4444">前端</span>
+                            <span class="color-segment" data-color="#10b981">特效</span>
+                            <span class="color-segment" data-color="#f59e0b">实验室</span>
+                            <span class="color-segment" data-color="#8b5cf6">欢迎你</span>
+                        </div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🎯 混合语义警告+信息</div>
+                        <div class="effect-text">
+                            <span class="color-segment" data-type="warning">注意：</span>
+                            <span class="color-segment" data-color="#2c6e9e">今日更新了</span>
+                            <span class="color-segment" data-type="success">3项安全补丁</span>
+                            <span class="color-segment" data-color="#a855f7">重启后生效</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 渐变变色文本卡片 -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🌀</span>
+                    <h2 class="card-title">渐变变色文本</h2>
+                    <span class="card-tag">平滑循环变色，可自定义色值序列</span>
+                </div>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <div class="demo-label">🎨 彩虹色渐变 (红→绿→蓝→紫)</div>
+                        <div class="effect-text changing-color" data-colors="#ef4444,#10b981,#3b82f6,#a855f7" data-duration="3s">✨ 循环变色的魔法文字 ✨</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">⚠️ 警告风格渐变 (橙红 ↔ 金色)</div>
+                        <div class="effect-text changing-color" data-colors="#f97316,#facc15,#dc2626" data-duration="2.5s">❗ 高危区域 请谨慎操作 ❗</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🌊 默认渐变 (蓝绿交替)</div>
+                        <div class="effect-text changing-color">默认优雅变色: 深海与极光</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 抖动文本卡片 -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚡</span>
+                    <h2 class="card-title">抖动文本</h2>
+                    <span class="card-tag">整体同频抖动 | 每个字符独立抖动，支持速度档位</span>
+                </div>
+                <div class="shake-section">
+                    <div class="shake-group">
+                        <div class="demo-card">
+                            <div class="demo-label">🔷 整体抖动 · 快速 (fast)</div>
+                            <div class="effect-text shake-global" data-speed="fast">🏃 快节奏抖动整体</div>
+                        </div>
+                        <div class="demo-card">
+                            <div class="demo-label">🔶 整体抖动 · 较慢 (slower)</div>
+                            <div class="effect-text shake-global" data-speed="slower">🐢 从容悠然整体震动</div>
+                        </div>
+                        <div class="demo-card">
+                            <div class="demo-label">🔷 整体抖动 · 适中 (medium) 默认</div>
+                            <div class="effect-text shake-global" data-speed="medium">⚖️ 适中抖动 稳中带感</div>
+                        </div>
+                    </div>
+                    <div class="shake-group">
+                        <div class="demo-card">
+                            <div class="demo-label">✨ 分别抖动 · 快速 (fast)</div>
+                            <div class="effect-text shake-individual" data-speed="fast">分崩离析✨字符各自狂欢</div>
+                        </div>
+                        <div class="demo-card">
+                            <div class="demo-label">🌀 分别抖动 · 较慢 (slow)</div>
+                            <div class="effect-text shake-individual" data-speed="slow">每个字符睡眼惺忪抖动</div>
+                        </div>
+                        <div class="demo-card">
+                            <div class="demo-label">🎭 分别抖动 · 较快 (faster)</div>
+                            <div class="effect-text shake-individual" data-speed="faster">⚡ 高频颗粒感抖动体验</div>
+                        </div>
+                        <div class="demo-card">
+                            <div class="demo-label">🎲 分别抖动默认速度 (适中)</div>
+                            <div class="effect-text shake-individual">默认适中独立抖动</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 乱码文本引擎卡片 -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🔮</span>
+                    <h2 class="card-title">乱码文本引擎</h2>
+                    <span class="card-tag">随机符号集，支持自定义乱码字符组，使用无效化标签显示原文</span>
+                </div>
+                <div class="demo-grid obfuscation-grid">
+                    <div class="demo-card">
+                        <div class="demo-label">📀 默认乱码 (字符集: !@%￥……@￥* 等常见符号)</div>
+                        <div class="effect-text obfuscated-text" data-obfuscate="true" data-original-text="机密档案：代号『极光』计划已激活">机密档案：代号『极光』计划已激活</div>
+                        <div class="hint-text">↑ 实际内容已被替换为乱码符号 ↑</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🎲 自定义乱码字符集 ($%#@&*+ 风格)</div>
+                        <div class="effect-text obfuscated-text" data-obfuscate="true" data-charset="$%#@&*+?/|" data-original-text="Hello 暗网情报节点 #42">Hello 暗网情报节点 #42</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🛡️ 乱码无效化演示 (父级无效标签恢复原文)</div>
+                        <div data-deobfuscate="true" class="deobfuscate-box">
+                            <span class="obfuscated-text" data-obfuscate="true" data-original-text="这段文字被无效化标签包裹，正常显示原文！">这段文字被无效化标签包裹，正常显示原文！</span>
+                        </div>
+                        <div class="hint-text">✅ 由于父级拥有 data-deobfuscate="true" ，乱码效果被禁用 -> 显示清晰原文</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-label">🎭 独立乱码 + 自定义字符组</div>
+                        <div class="effect-text obfuscated-text" data-obfuscate="true" data-charset="★☆♡♢♤♧✿❀" data-original-text="神秘代码: 星空低语者">神秘代码: 星空低语者</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="global-footer">
+            💡 抖动速度档位 (最快→最慢): fastest / fast / faster / medium(默认) / slower / slow &nbsp;&nbsp;|&nbsp;&nbsp;
+            所有效果由统一脚本驱动，支持自定义属性灵活配置
+        </footer>
+    </div>
+    <script src="DynamicTextEngine.js"></script>
+</body>
+</html>
