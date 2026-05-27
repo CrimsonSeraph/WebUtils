@@ -1,6 +1,6 @@
 # ✨ DynamicTextEngine
 
-一个轻量级、零依赖的前端文本特效库，支持**单色/多色/渐变变色**、**整体/独立抖动**、**乱码混淆与无效化**。通过简单的 HTML 属性和 CSS 类即可为网页文字添加丰富的动态效果。
+一个轻量级、零依赖的前端文本特效库，支持**单色/多色/渐变变色**、**整体/独立抖动**、**乱码混淆与无效化**，以及**文本方向切换与片段轮播**。通过简单的 HTML 属性和 CSS 类即可为网页文字添加丰富的动态效果。
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -11,6 +11,7 @@
 - 🌀 **渐变变色** – 平滑循环过渡，可自定义色值序列与动画时长
 - ⚡ **抖动文本** – 整体抖动 或 每个字符独立抖动，支持 6 档速度调节
 - 🔮 **乱码引擎** – 将真实文本替换为随机符号，支持自定义字符集，并可通过父级属性“无效化”恢复原文
+- 🔄 **文本方向切换与片段轮播** – 主体文字逐个字符消失，随后额外片段逐个字符出现，支持方向控制、顺序/随机播放、切换次数限制、动画速度调节
 - 📦 **零依赖** – 纯原生 HTML/CSS/JS，开箱即用
 - 🧩 **配置优先** – 通过 `data-*` 属性控制所有行为，无需编写 JavaScript
 
@@ -19,7 +20,6 @@
 ### 1. 引入文件
 
 ```html
-<link rel="stylesheet" href="DynamicTextEngine.css">
 <script src="DynamicTextEngine.js"></script>
 ```
 
@@ -82,6 +82,26 @@
 </div>
 ```
 
+#### 文本方向切换与片段轮播
+
+```html
+<div class="text-switch"
+     data-disappear-to-right="true"
+     data-appear-from-right="true"
+     data-order-rtl="true"
+     data-max-switches="2"
+     data-animation-speed="slower"
+     data-delay="800"
+     data-interval="2500">
+    <div class="text-switch-original">🔔 初始通知</div>
+    <div class="text-switch-extra" style="display: none;">
+        <span>📬 新消息1</span>
+        <span>🔐 新消息2</span>
+        <span>📅 新消息3</span>
+    </div>
+</div>
+```
+
 ## 🎮 配置属性参考
 
 ### 单色文本 `.mono-color`
@@ -125,6 +145,30 @@
 | - | - |
 | `data-deobfuscate="true"` | 使后代所有 `.obfuscated-text` 显示原文，禁用乱码效果 |
 
+### 文本方向切换与片段轮播 `.text-switch`
+
+| 属性 / 类 | 说明 | 默认值 |
+| - | - | - |
+| `data-disappear-to-right` | 消失动画平移方向（`"true"` 为向右，否则向左） | `false`（向左） |
+| `data-appear-from-right` | 出现动画平移方向（`"true"` 为从右侧进入，否则从左） | `false`（从左） |
+| `data-order-rtl` | 动画播放顺序（`"true"` 为从右到左逆序，否则正序） | `false`（正序） |
+| `data-max-switches` | 最大切换次数（从初始主体切换到第一个额外片段计为 1 次） | 无限 |
+| `data-animation-speed` | 字符逐个动画的间隔速度（档位同抖动） | `medium` |
+| `data-delay` | 主体文字开始消失前的延迟（毫秒） | `1000` |
+| `data-interval` | 额外片段轮播的间隔（毫秒） | `2500` |
+| `class="random-mode"` | 额外片段随机出现（不按顺序） | 顺序播放 |
+
+**结构要求**：
+- 容器必须有 `class="text-switch"`
+- 内部必须包含 `<div class="text-switch-original">`（初始显示的主体文字）
+- 内部必须包含 `<div class="text-switch-extra" style="display: none;">`，其直接子元素为每个额外片段（可以是任意 HTML）
+
+**行为说明**：
+1. 初始显示主体文字，经过 `data-delay` 后，每个字符按指定方向平移消失（逐个）。
+2. 主体完全消失后，显示第一个额外片段（每个字符从指定方向平移出现，逐个）。
+3. 每个额外片段显示 `data-interval` 时间后，消失并切换到下一个（同样有消失/出现动画），直到达到 `data-max-switches` 次后停止。
+4. 若未设置 `data-max-switches`，则无限循环轮播。
+1. 
 ## 🧪 完整演示
 
 运行项目中的 `index.html` 即可查看所有效果组合的实时演示。
@@ -134,6 +178,7 @@
 - **修改默认颜色**：编辑 `DynamicTextEngine.js` 中的 `TYPE_COLOR_MAP`、`DEFAULT_MONO_COLOR` 等常量。
 - **修改速度档位**：调整 `SPEED_MAP` 对象中的秒数。
 - **修改默认乱码字符集**：更改 `DEFAULT_CHAR_POOL` 变量。
+- **修改动画位移距离、时长**：编辑 `init_text_switch` 中注入的 CSS 关键帧或 `charStyle.textContent`。
 
 ## 📄 许可证
 
