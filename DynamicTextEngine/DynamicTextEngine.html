@@ -90,11 +90,15 @@
                 <div class="demo-grid">
                     <div class="demo-card">
                         <div class="demo-label">🎨 彩虹色渐变 (红→绿→蓝→紫)</div>
-                        <div class="effect-text changing-color" data-colors="#ef4444,#10b981,#3b82f6,#a855f7" data-duration="3s">✨ 循环变色的魔法文字 ✨</div>
+                        <div class="effect-text changing-color"
+                             data-colors="#ef4444,#10b981,#3b82f6,#a855f7"
+                             data-duration="3s">✨ 循环变色的魔法文字 ✨</div>
                     </div>
                     <div class="demo-card">
                         <div class="demo-label">⚠️ 警告风格渐变 (橙红 ↔ 金色)</div>
-                        <div class="effect-text changing-color" data-colors="#f97316,#facc15,#dc2626" data-duration="2.5s">❗ 高危区域 请谨慎操作 ❗</div>
+                        <div class="effect-text changing-color"
+                             data-colors="#f97316,#facc15,#dc2626"
+                             data-duration="2.5s">❗ 高危区域 请谨慎操作 ❗</div>
                     </div>
                     <div class="demo-card">
                         <div class="demo-label">🌊 默认渐变 (蓝绿交替)</div>
@@ -156,24 +160,122 @@
                 <div class="demo-grid obfuscation-grid">
                     <div class="demo-card">
                         <div class="demo-label">📀 默认乱码 (字符集: !@%￥……@￥* 等常见符号)</div>
-                        <div class="effect-text obfuscated-text" data-obfuscate="true" data-original-text="机密档案：代号『极光』计划已激活">机密档案：代号『极光』计划已激活</div>
+                        <div class="effect-text obfuscated-text"
+                             data-obfuscate="true"
+                             data-original-text="机密档案：代号『极光』计划已激活">机密档案：代号『极光』计划已激活</div>
                         <div class="hint-text">↑ 实际内容已被替换为乱码符号 ↑</div>
                     </div>
                     <div class="demo-card">
                         <div class="demo-label">🎲 自定义乱码字符集 ($%#@&*+ 风格)</div>
-                        <div class="effect-text obfuscated-text" data-obfuscate="true" data-charset="$%#@&*+?/|" data-original-text="Hello 暗网情报节点 #42">Hello 暗网情报节点 #42</div>
+                        <div class="effect-text obfuscated-text"
+                             data-obfuscate="true"
+                             data-charset="$%#@&*+?/|"
+                             data-original-text="Hello 暗网情报节点 #42">Hello 暗网情报节点 #42</div>
                     </div>
                     <div class="demo-card">
                         <div class="demo-label">🛡️ 乱码无效化演示 (父级无效标签恢复原文)</div>
                         <div data-deobfuscate="true" class="deobfuscate-box">
-                            <span class="obfuscated-text" data-obfuscate="true" data-original-text="这段文字被无效化标签包裹，正常显示原文！">这段文字被无效化标签包裹，正常显示原文！</span>
+                            <span class="obfuscated-text"
+                                  data-obfuscate="true"
+                                  data-original-text="这段文字被无效化标签包裹，正常显示原文！">这段文字被无效化标签包裹，正常显示原文！</span>
                         </div>
                         <div class="hint-text">✅ 由于父级拥有 data-deobfuscate="true" ，乱码效果被禁用 -> 显示清晰原文</div>
                     </div>
                     <div class="demo-card">
                         <div class="demo-label">🎭 独立乱码 + 自定义字符组</div>
-                        <div class="effect-text obfuscated-text" data-obfuscate="true" data-charset="★☆♡♢♤♧✿❀" data-original-text="神秘代码: 星空低语者">神秘代码: 星空低语者</div>
+                        <div class="effect-text obfuscated-text"
+                             data-obfuscate="true"
+                             data-charset="★☆♡♢♤♧✿❀"
+                             data-original-text="神秘代码: 星空低语者">神秘代码: 星空低语者</div>
                     </div>
+                </div>
+            </section>
+
+            <!-- 文本方向切换与片段轮播卡片 -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🔄</span>
+                    <h2 class="card-title">文本方向切换与片段轮播</h2>
+                    <span class="card-tag">主体文字消失 → 额外片段轮播（支持顺序/随机、方向独立控制）</span>
+                </div>
+                <div class="demo-grid">
+                    <!-- 示例1：默认效果（消失向左，出现从左向右，顺序轮播） -->
+                    <div class="demo-card">
+                        <div class="demo-label">🔁 默认方向 · 顺序轮播</div>
+                        <div class="text-switch" data-delay="800" data-interval="2200">
+                            <div class="text-switch-original">
+                                <strong>✨ 欢迎访问动态特效引擎 ✨</strong>
+                            </div>
+                            <div class="text-switch-extra" style="display: none;">
+                                <span>🌟 新功能：文本方向切换已上线</span>
+                                <span>⚡ 支持整体消失动画 + 片段轮播</span>
+                                <span>🎯 可自定义出现/消失方向</span>
+                            </div>
+                        </div>
+                        <div class="hint-text">↑ 主体文字 0.8s 后向左消失，额外片段按顺序从左进入，每 2.2s 切换 ↑</div>
+                    </div>
+
+                    <!-- 示例2：自定义方向（消失向右，出现从右向左，顺序轮播） -->
+                    <div class="demo-card">
+                        <div class="demo-label">➡️ 方向自定义 · 消失向右 / 出现从右向左</div>
+                        <div class="text-switch"
+                             data-disappear-to-right="true"
+                             data-appear-from-right="true"
+                             data-delay="800"
+                             data-interval="2500">
+                            <div class="text-switch-original">
+                                <span style="color:#f97316;">🔔 系统通知中心</span>
+                            </div>
+                            <div class="text-switch-extra" style="display: none;">
+                                <span>📬 您有 3 条未读消息</span>
+                                <span>🔐 安全证书即将更新</span>
+                                <span>📅 会议提醒：今天下午 3 点</span>
+                            </div>
+                        </div>
+                        <div class="hint-text">↑ 主体文字向右移出消失，额外片段从右侧移入（方向相反）↑</div>
+                    </div>
+
+                    <!-- 示例3：随机模式 + 快速切换 -->
+                    <div class="demo-card">
+                        <div class="demo-label">🎲 随机模式 · 额外片段随机出现</div>
+                        <div class="text-switch"
+                             data-disappear-to-right="true"
+                             data-appear-from-right="true"
+                             data-order-rtl="true"
+                             data-delay="800"
+                             data-interval="2500">
+                            <div class="text-switch-original">
+                                <span style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; color: transparent;">✨ 随机彩蛋轮播 ✨</span>
+                            </div>
+                            <div class="text-switch-extra" style="display: none;">
+                                <span>🍀 幸运数字：7</span>
+                                <span>🎁 恭喜获得隐藏福利</span>
+                                <span>🌀 随机模式已激活</span>
+                                <span>⭐ 今日份小确幸</span>
+                            </div>
+                        </div>
+                        <div class="hint-text">↑ 主体消失后，每次随机显示一个额外片段（共4条）↑</div>
+                    </div>
+
+                    <!-- 示例4：保留原始样式（额外片段带独立颜色/加粗） -->
+                    <div class="demo-card">
+                        <div class="demo-label">🎨 保留内嵌样式 & 自定义间隔</div>
+                        <div class="text-switch" data-delay="1000" data-interval="2800">
+                            <div class="text-switch-original">
+                                <span class="mono-color" data-type="info">ℹ️ 温馨提示：系统将于今晚自动维护</span>
+                            </div>
+                            <div class="text-switch-extra" style="display: none;">
+                                <div><span style="color:#10b981;">✅ 维护时间：23:00 – 01:00</span></div>
+                                <div><span style="color:#f59e0b;">⚠️ 请提前保存工作内容</span></div>
+                                <div><span style="color:#ef4444;">🚫 期间可能短暂断网</span></div>
+                            </div>
+                        </div>
+                        <div class="hint-text">↑ 额外片段保留各自颜色/加粗样式，主体为蓝色信息提示 ↑</div>
+                    </div>
+                </div>
+                <div style="margin-top: 16px; padding: 12px; background: #f8f9fa; border-radius: 12px; font-size: 0.85rem; color: #2c3e50;">
+                    💡 <strong>使用说明</strong>：为任意容器添加类 <code>.text-switch</code>，内部包含 <code>.text-switch-original</code>（初始显示）和 <code>.text-switch-extra</code>（隐藏的额外片段容器）。<br>
+                    通过附加类 <code>.disappear-to-right</code> / <code>.appear-from-right</code> 控制方向，<code>.random-mode</code> 开启随机轮播，<code>data-delay</code> 控制消失延迟（毫秒），<code>data-interval</code> 控制切换间隔。
                 </div>
             </section>
         </main>

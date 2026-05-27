@@ -95,27 +95,100 @@
         let styleElement = document.getElementById('dt-engine-keyframes');
         if (styleElement) return;
 
-        const keyframesCSS = `
-            @keyframes globalShake {
-                0% { transform: translate(0, 0) rotate(0deg); }
-                20% { transform: translate(-1.2px, 0.8px) rotate(-0.5deg); }
-                40% { transform: translate(1.2px, -0.6px) rotate(0.5deg); }
-                60% { transform: translate(-0.8px, 1px) rotate(-0.3deg); }
-                80% { transform: translate(1px, -0.8px) rotate(0.3deg); }
-                100% { transform: translate(0, 0) rotate(0deg); }
-            }
-            @keyframes individualShake {
-                0% { transform: translate(0, 0); }
-                25% { transform: translate(-1px, 1px); }
-                50% { transform: translate(1px, -1px); }
-                75% { transform: translate(0.5px, 0.8px); }
-                100% { transform: translate(0, 0); }
-            }
-        `;
+        const styleContent = `
+        @keyframes globalShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-1.2px, 0.8px) rotate(-0.5deg); }
+            40% { transform: translate(1.2px, -0.6px) rotate(0.5deg); }
+            60% { transform: translate(-0.8px, 1px) rotate(-0.3deg); }
+            80% { transform: translate(1px, -0.8px) rotate(0.3deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        @keyframes individualShake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-1px, 1px); }
+            50% { transform: translate(1px, -1px); }
+            75% { transform: translate(0.5px, 0.8px); }
+            100% { transform: translate(0, 0); }
+        }
+        @keyframes slideOutLeft {
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(-100%); opacity: 0; }
+        }
+        @keyframes slideOutRight {
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+        @keyframes slideInLeft {
+            0% { transform: translateX(-100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideInRight {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .text-switch {
+            position: relative;
+            overflow: hidden;
+        }
+        .text-switch-viewport {
+            position: relative;
+            overflow: hidden;
+            transition: height 0.2s ease;
+        }
+        .text-switch-current {
+            width: 100%;
+            position: relative;
+            left: 0;
+            top: 0;
+        }
+        .slide-out-left { animation: slideOutLeft 0.5s ease forwards; }
+        .slide-out-right { animation: slideOutRight 0.5s ease forwards; }
+        .slide-in-left { animation: slideInLeft 0.4s ease forwards; }
+        .slide-in-right { animation: slideInRight 0.4s ease forwards; }
+        .fade-out { animation: fadeOut 0.3s ease forwards; }
+    `;
+
         styleElement = document.createElement('style');
         styleElement.id = 'dt-engine-keyframes';
-        styleElement.textContent = keyframesCSS;
+        styleElement.textContent = styleContent;
         document.head.appendChild(styleElement);
+    }
+
+    // 将元素内的文本节点递归拆分为独立的字符 <span>
+    function explodeToSpans(element) {
+        const childNodes = Array.from(element.childNodes);
+
+        for (let child of childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) {
+                const text = child.textContent;
+                if (text.length === 0) continue;
+
+                // 使用 Array.from 正确拆分 Unicode 字符（包括 Emoji）
+                const chars = Array.from(text);
+                const fragment = document.createDocumentFragment();
+
+                for (let ch of chars) {
+                    const span = document.createElement('span');
+                    span.className = 'dt-char';
+                    if (ch === ' ') {
+                        span.textContent = '\u00A0';    // 不换行空格
+                        span.style.whiteSpace = 'pre';
+                    } else {
+                        span.textContent = ch;
+                    }
+                    fragment.appendChild(span);
+                }
+                child.parentNode.replaceChild(fragment, child);
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+                explodeToSpans(child);
+            }
+        }
+        return element;
     }
 
     /**
@@ -167,20 +240,32 @@
             let color_array = [];
 
             if (colors_str) {
-                color_array = colors_str.split(',').map(c => c.trim());
-            } else {
+                // 使用正则匹配所有颜色值: rgba(...)、rgb(...)、#xxxxxx、颜色名
+                const colorRegex = /(?:rgba?\([^)]+\)|#[0-9a-fA-F]+|[a-z]+)/gi;
+                const matches = colors_str.match(colorRegex);
+                if (matches && matches.length) {
+                    color_array = matches.map(c => normalizeColorToRgba(c.trim()));
+                }
+            }
+
+            // 如果仍然没有有效的颜色数组，使用默认渐变
+            if (!color_array.length) {
                 color_array = [...DEFAULT_GRADIENT_COLORS];
             }
-            if (color_array.length < 2) color_array.push('#3b82f6', '#a855f7');
+            if (color_array.length < 2) {
+                color_array.push('rgba(59,130,246,1)', 'rgba(168,85,247,1)');
+            }
 
             const anim_name = `changingColorAnim_${idx}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
             let keyframes = `@keyframes ${anim_name} { `;
             const step = 100 / (color_array.length - 1);
             color_array.forEach((color, i) => {
                 const percent = i * step;
-                keyframes += `${percent}% { color: ${color}; } `;
+                // 确保颜色值内部无多余空格（CSS 严格模式）
+                const cleanColor = color.replace(/\s/g, '');
+                keyframes += `${percent}% { color: ${cleanColor}; } `;
             });
-            keyframes += `100% { color: ${color_array[0]}; } }`;
+            keyframes += `100% { color: ${color_array[0].replace(/\s/g, '')}; } }`;
 
             const style_sheet = document.createElement('style');
             style_sheet.textContent = keyframes;
@@ -190,6 +275,7 @@
             el.dataset.animationApplied = 'true';
         });
     }
+
 
     /**
      * 初始化整体抖动（.shake-global）
@@ -303,6 +389,254 @@
         });
     }
 
+    // 文本方向切换与片段轮播
+    function init_text_switch() {
+        // 注入字符动画专用样式（位移 100px，动画时长 0.6s）
+        const styleId = 'dt-switch-char-styles';
+        if (!document.getElementById(styleId)) {
+            const charStyle = document.createElement('style');
+            charStyle.id = styleId;
+            charStyle.textContent = `
+            .dt-char {
+                display: inline-block;
+                white-space: pre;
+                will-change: transform, opacity;
+            }
+            .dt-char-disappear-left {
+                animation: charDisappearLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+            }
+            .dt-char-disappear-right {
+                animation: charDisappearRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+            }
+            .dt-char-appear-left {
+                animation: charAppearLeft 0.5s cubic-bezier(0.2, 0.9, 0.4, 1) forwards !important;
+            }
+            .dt-char-appear-right {
+                animation: charAppearRight 0.5s cubic-bezier(0.2, 0.9, 0.4, 1) forwards !important;
+            }
+            @keyframes charDisappearLeft {
+                0% { transform: translateX(0); opacity: 1; }
+                100% { transform: translateX(-100px); opacity: 0; }
+            }
+            @keyframes charDisappearRight {
+                0% { transform: translateX(0); opacity: 1; }
+                100% { transform: translateX(100px); opacity: 0; }
+            }
+            @keyframes charAppearLeft {
+                0% { transform: translateX(-100px); opacity: 0; }
+                100% { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes charAppearRight {
+                0% { transform: translateX(100px); opacity: 0; }
+                100% { transform: translateX(0); opacity: 1; }
+            }
+        `;
+            document.head.appendChild(charStyle);
+        }
+
+        const containers = document.querySelectorAll('.text-switch:not([data-switch-initialized])');
+
+        containers.forEach(container => {
+            container.setAttribute('data-switch-initialized', 'true');
+
+            const originalEl = container.querySelector('.text-switch-original');
+            const extraEl = container.querySelector('.text-switch-extra');
+            if (!originalEl || !extraEl) return;
+
+            const extraFragments = Array.from(extraEl.children).map(child => child.cloneNode(true));
+            if (extraFragments.length === 0) return;
+
+            // 拆分字符
+            const originalContent = originalEl.cloneNode(true);
+            explodeToSpans(originalContent);
+
+            const explodedFragments = extraFragments.map(frag => {
+                const clone = frag.cloneNode(true);
+                explodeToSpans(clone);
+                return clone;
+            });
+
+            // 构建视口
+            const viewport = document.createElement('div');
+            viewport.className = 'text-switch-viewport';
+            viewport.style.position = 'relative';
+            viewport.style.minHeight = '3em';
+
+            const currentDisplay = document.createElement('div');
+            currentDisplay.className = 'text-switch-current';
+            currentDisplay.appendChild(originalContent.cloneNode(true));
+            viewport.appendChild(currentDisplay);
+
+            const originalClasses = container.className;
+            const originalId = container.id;
+            container.innerHTML = '';
+            if (originalId) container.id = originalId;
+            container.className = originalClasses;
+            container.appendChild(viewport);
+
+            let intervalId = null;
+            let isAnimating = false;
+            let currentFragmentIndex = 0;
+
+            // 获取配置
+            function getDisappearClass() {
+                return container.getAttribute('data-disappear-to-right') === 'true'
+                    ? 'dt-char-disappear-right'
+                    : 'dt-char-disappear-left';
+            }
+            function getAppearClass() {
+                return container.getAttribute('data-appear-from-right') === 'true'
+                    ? 'dt-char-appear-right'
+                    : 'dt-char-appear-left';
+            }
+            function isReverseOrder() {
+                return container.getAttribute('data-order-rtl') === 'true';
+            }
+
+            // 清除所有内联样式和动画残留
+            function resetChars(element) {
+                const chars = element.querySelectorAll('.dt-char');
+                chars.forEach(ch => {
+                    ch.style.transform = '';
+                    ch.style.opacity = '';
+                    ch.style.animation = '';
+                    ch.classList.forEach(cls => {
+                        if (cls.startsWith('dt-char-')) ch.classList.remove(cls);
+                    });
+                });
+            }
+
+            // 预置起始样式
+            function setInitialCharStyles(element, appearClass) {
+                const chars = element.querySelectorAll('.dt-char');
+                let transformValue = appearClass === 'dt-char-appear-left' ? 'translateX(-100px)' : 'translateX(100px)';
+                chars.forEach(ch => {
+                    ch.style.transform = transformValue;
+                    ch.style.opacity = '0';
+                });
+            }
+
+            // 依次为每个字符添加动画类，返回 Promise
+            function animateChars(element, className, staggerMs = 40, reverse = false) {
+                return new Promise((resolve) => {
+                    let chars = Array.from(element.querySelectorAll('.dt-char'));
+                    if (chars.length === 0) {
+                        resolve();
+                        return;
+                    }
+                    if (reverse) chars.reverse();
+
+                    let completed = 0;
+                    const total = chars.length;
+
+                    chars.forEach((ch, idx) => {
+                        setTimeout(() => {
+                            // 重置该字符的样式和动画
+                            ch.style.animation = 'none';
+                            void ch.offsetHeight;
+                            ch.style.animation = '';
+                            // 移除旧动画类，添加新类
+                            ch.classList.forEach(cls => {
+                                if (cls.startsWith('dt-char-')) ch.classList.remove(cls);
+                            });
+                            ch.classList.add(className);
+
+                            const onEnd = () => {
+                                completed++;
+                                if (completed === total) resolve();
+                            };
+                            ch.addEventListener('animationend', onEnd, { once: true });
+                        }, idx * staggerMs);
+                    });
+
+                    // 所有动画最长等待时间
+                    const maxWait = total * staggerMs + 1000;
+                    setTimeout(() => {
+                        if (completed !== total) resolve();
+                    }, maxWait);
+                });
+            }
+
+            // 切换片段
+            async function switchToFragment(fragment, appearClass, reverse) {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                const oldDivs = Array.from(viewport.querySelectorAll('.text-switch-current'));
+                const disappearClass = getDisappearClass();
+
+                if (oldDivs.length === 0) {
+                    // 无旧内容，直接出现
+                    const newDiv = document.createElement('div');
+                    newDiv.className = 'text-switch-current';
+                    newDiv.appendChild(fragment.cloneNode(true));
+                    viewport.appendChild(newDiv);
+                    setInitialCharStyles(newDiv, appearClass);
+                    await animateChars(newDiv, appearClass, 40, reverse);
+                    isAnimating = false;
+                    return;
+                }
+
+                // 并行播放所有旧元素的消失动画
+                const disappearPromises = oldDivs.map(old => {
+                    resetChars(old);
+                    // 强制重排
+                    void old.offsetHeight;
+                    return animateChars(old, disappearClass, 35, reverse);
+                });
+                await Promise.all(disappearPromises);
+
+                // 移除旧元素
+                oldDivs.forEach(old => old.remove());
+
+                // 添加新元素并播放出现动画
+                const newDiv = document.createElement('div');
+                newDiv.className = 'text-switch-current';
+                newDiv.appendChild(fragment.cloneNode(true));
+                viewport.appendChild(newDiv);
+                setInitialCharStyles(newDiv, appearClass);
+                await animateChars(newDiv, appearClass, 40, reverse);
+                isAnimating = false;
+            }
+
+            function startExtraCarousel() {
+                if (intervalId) clearInterval(intervalId);
+                async function nextFragment() {
+                    if (isAnimating) return;
+                    let fragment;
+                    const isRandomMode = container.classList.contains('random-mode');
+                    if (isRandomMode) {
+                        fragment = explodedFragments[Math.floor(Math.random() * explodedFragments.length)];
+                    } else {
+                        fragment = explodedFragments[currentFragmentIndex];
+                        currentFragmentIndex = (currentFragmentIndex + 1) % explodedFragments.length;
+                    }
+                    const appearClass = getAppearClass();
+                    const reverse = isReverseOrder();
+                    await switchToFragment(fragment, appearClass, reverse);
+                }
+                nextFragment();
+                const intervalMs = parseInt(container.getAttribute('data-interval')) || 2500;
+                intervalId = setInterval(nextFragment, intervalMs);
+            }
+
+            async function startDisappear() {
+                const currentView = viewport.querySelector('.text-switch-current');
+                if (!currentView) return;
+                resetChars(currentView);
+                void currentView.offsetHeight;
+                const disappearClass = getDisappearClass();
+                const reverse = isReverseOrder();
+                await animateChars(currentView, disappearClass, 40, reverse);
+                currentView.remove();
+                startExtraCarousel();
+            }
+
+            const delay = parseInt(container.getAttribute('data-delay')) || 1000;
+            setTimeout(startDisappear, delay);
+        });
+    }
+
     /**
      * 主入口：确保关键帧存在，然后初始化所有效果
      */
@@ -323,6 +657,8 @@
         init_individual_shake();
         // 乱码混淆
         apply_obfuscation();
+        // 文本方向切换与片段轮播
+        init_text_switch();
     }
 
     // 监听 DOM 加载完成
