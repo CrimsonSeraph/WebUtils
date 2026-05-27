@@ -196,57 +196,55 @@
                 <div class="card-header">
                     <span class="card-icon">🔄</span>
                     <h2 class="card-title">文本方向切换与片段轮播</h2>
-                    <span class="card-tag">主体文字消失 → 额外片段轮播（支持顺序/随机、方向独立控制）</span>
+                    <span class="card-tag">支持方向、顺序/随机、切换次数限制、动画速度调节</span>
                 </div>
                 <div class="demo-grid">
-                    <!-- 示例1：默认效果（消失向左，出现从左向右，顺序轮播） -->
+                    <!-- 示例1：默认效果（消失向左，出现从左向右，正序，无限循环） -->
                     <div class="demo-card">
                         <div class="demo-label">🔁 默认方向 · 顺序轮播</div>
                         <div class="text-switch" data-delay="800" data-interval="2200">
-                            <div class="text-switch-original">
-                                <strong>✨ 欢迎访问动态特效引擎 ✨</strong>
-                            </div>
+                            <div class="text-switch-original"><strong>✨ 欢迎访问动态特效引擎 ✨</strong></div>
                             <div class="text-switch-extra" style="display: none;">
                                 <span>🌟 新功能：文本方向切换已上线</span>
                                 <span>⚡ 支持整体消失动画 + 片段轮播</span>
                                 <span>🎯 可自定义出现/消失方向</span>
                             </div>
                         </div>
-                        <div class="hint-text">↑ 主体文字 0.8s 后向左消失，额外片段按顺序从左进入，每 2.2s 切换 ↑</div>
+                        <div class="hint-text">↑ 主体文字 0.8s 后向左消失，额外片段按顺序从左进入，每 2.2s 切换（无限）↑</div>
                     </div>
 
-                    <!-- 示例2：自定义方向（消失向右，出现从右向左，顺序轮播） -->
+                    <!-- 示例2：自定义方向 + 限制切换2次 + 较慢速度 -->
                     <div class="demo-card">
-                        <div class="demo-label">➡️ 方向自定义 · 消失向右 / 出现从右向左</div>
+                        <div class="demo-label">➡️ 消失向右 / 出现从右向左 · 切换2次 · 速度较慢</div>
                         <div class="text-switch"
                              data-disappear-to-right="true"
                              data-appear-from-right="true"
+                             data-max-switches="2"
+                             data-animation-speed="slower"
                              data-delay="800"
                              data-interval="2500">
-                            <div class="text-switch-original">
-                                <span style="color:#f97316;">🔔 系统通知中心</span>
-                            </div>
+                            <div class="text-switch-original" style="color:#f97316;">🔔 系统通知中心</div>
                             <div class="text-switch-extra" style="display: none;">
                                 <span>📬 您有 3 条未读消息</span>
                                 <span>🔐 安全证书即将更新</span>
                                 <span>📅 会议提醒：今天下午 3 点</span>
                             </div>
                         </div>
-                        <div class="hint-text">↑ 主体文字向右移出消失，额外片段从右侧移入（方向相反）↑</div>
+                        <div class="hint-text">↑ 消失向右 / 出现从右向左 · 共切换2次后停止，字符动画间隔较慢 ↑</div>
                     </div>
 
-                    <!-- 示例3：随机模式 + 快速切换 -->
+                    <!-- 示例3：随机模式 + 逆序播放 (order-rtl) + 快速动画 -->
                     <div class="demo-card">
-                        <div class="demo-label">🎲 随机模式 · 额外片段随机出现</div>
+                        <div class="demo-label">🎲 随机模式 · 逆序播放 · 快速动画</div>
                         <div class="text-switch"
                              data-disappear-to-right="true"
                              data-appear-from-right="true"
                              data-order-rtl="true"
+                             data-animation-speed="fast"
                              data-delay="800"
-                             data-interval="2500">
-                            <div class="text-switch-original">
-                                <span style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; color: transparent;">✨ 随机彩蛋轮播 ✨</span>
-                            </div>
+                             data-interval="2500"
+                             data-max-switches="3">
+                            <div class="text-switch-original" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; color: transparent;">✨ 随机彩蛋轮播 ✨</div>
                             <div class="text-switch-extra" style="display: none;">
                                 <span>🍀 幸运数字：7</span>
                                 <span>🎁 恭喜获得隐藏福利</span>
@@ -254,16 +252,14 @@
                                 <span>⭐ 今日份小确幸</span>
                             </div>
                         </div>
-                        <div class="hint-text">↑ 主体消失后，每次随机显示一个额外片段（共4条）↑</div>
+                        <div class="hint-text">↑ 随机显示额外片段，字符从右向左逆序动画，快速档位，切换3次后停止 ↑</div>
                     </div>
 
-                    <!-- 示例4：保留原始样式（额外片段带独立颜色/加粗） -->
+                    <!-- 示例4：保留内嵌样式（额外片段带独立颜色/加粗） -->
                     <div class="demo-card">
                         <div class="demo-label">🎨 保留内嵌样式 & 自定义间隔</div>
                         <div class="text-switch" data-delay="1000" data-interval="2800">
-                            <div class="text-switch-original">
-                                <span class="mono-color" data-type="info">ℹ️ 温馨提示：系统将于今晚自动维护</span>
-                            </div>
+                            <div class="text-switch-original"><span class="mono-color" data-type="info">ℹ️ 温馨提示：系统将于今晚自动维护</span></div>
                             <div class="text-switch-extra" style="display: none;">
                                 <div><span style="color:#10b981;">✅ 维护时间：23:00 – 01:00</span></div>
                                 <div><span style="color:#f59e0b;">⚠️ 请提前保存工作内容</span></div>
@@ -272,10 +268,32 @@
                         </div>
                         <div class="hint-text">↑ 额外片段保留各自颜色/加粗样式，主体为蓝色信息提示 ↑</div>
                     </div>
+
+                    <!-- 示例5：极速动画，无限循环，只显示一次额外片段 -->
+                    <div class="demo-card">
+                        <div class="demo-label">⚡ 极速动画 (fastest) · 仅切换1次</div>
+                        <div class="text-switch"
+                             data-animation-speed="fastest"
+                             data-max-switches="1"
+                             data-delay="600"
+                             data-interval="2000">
+                            <div class="text-switch-original">🎬 极速模式启动</div>
+                            <div class="text-switch-extra" style="display: none;">
+                                <span>✨ 一闪而过 ✨</span>
+                                <span>⚡ 这行不会显示</span>
+                            </div>
+                        </div>
+                        <div class="hint-text">↑ 字符动画间隔15ms，仅出现第一个额外片段后停止 ↑</div>
+                    </div>
                 </div>
                 <div style="margin-top: 16px; padding: 12px; background: #f8f9fa; border-radius: 12px; font-size: 0.85rem; color: #2c3e50;">
-                    💡 <strong>使用说明</strong>：为任意容器添加类 <code>.text-switch</code>，内部包含 <code>.text-switch-original</code>（初始显示）和 <code>.text-switch-extra</code>（隐藏的额外片段容器）。<br>
-                    通过附加类 <code>.disappear-to-right</code> / <code>.appear-from-right</code> 控制方向，<code>.random-mode</code> 开启随机轮播，<code>data-delay</code> 控制消失延迟（毫秒），<code>data-interval</code> 控制切换间隔。
+                    💡 <strong>使用说明</strong>：<br>
+                    - 容器类 <code>.text-switch</code>，内部包含 <code>.text-switch-original</code>（初始显示）和 <code>.text-switch-extra</code>（隐藏的额外片段容器）。<br>
+                    - <strong>方向属性</strong>：<code>data-disappear-to-right="true"</code>（消失向右平移），<code>data-appear-from-right="true"</code>（出现从右侧平移进入）。<br>
+                    - <strong>动画顺序</strong>：<code>data-order-rtl="true"</code> 使字符从右向左逐个播放（逆序）。<br>
+                    - <strong>切换次数</strong>：<code>data-max-switches="n"</code>，达到 n 次后停止轮播（从初始主体切换到第一个额外片段算1次）。<br>
+                    - <strong>动画速度</strong>：<code>data-animation-speed="fastest/fast/faster/medium/slower/slow"</code>，控制字符出现/消失的间隔速度。<br>
+                    - <strong>其他</strong>：<code>data-delay</code> 控制主体消失延迟，<code>data-interval</code> 控制片段轮播间隔。
                 </div>
             </section>
         </main>

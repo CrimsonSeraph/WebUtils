@@ -391,7 +391,21 @@
 
     // 文本方向切换与片段轮播
     function init_text_switch() {
-        // 注入字符动画专用样式（位移 100px，动画时长 0.6s）
+        // 速度档位映射（字符动画间隔毫秒）
+        const SPEED_STAGGER_MAP = {
+            'fastest': 15,
+            'fast': 20,
+            'faster': 25,
+            'medium': 40,
+            'slower': 60,
+            'slow': 80
+        };
+        function getStaggerMs(container) {
+            const speed = container.getAttribute('data-animation-speed') || 'medium';
+            return SPEED_STAGGER_MAP[speed] || 40;
+        }
+
+        // 注入字符动画专用样式（位移 100px，动画时长 0.6s/0.5s）
         const styleId = 'dt-switch-char-styles';
         if (!document.getElementById(styleId)) {
             const charStyle = document.createElement('style');
@@ -460,7 +474,6 @@
             const viewport = document.createElement('div');
             viewport.className = 'text-switch-viewport';
             viewport.style.position = 'relative';
-            viewport.style.minHeight = '3em';
 
             const currentDisplay = document.createElement('div');
             currentDisplay.className = 'text-switch-current';
@@ -477,6 +490,8 @@
             let intervalId = null;
             let isAnimating = false;
             let currentFragmentIndex = 0;
+            let switchCount = 0;    // 已切换次数
+            const maxSwitches = parseInt(container.getAttribute('data-max-switches')) || Infinity;
 
             // 获取配置
             function getDisappearClass() {
@@ -506,7 +521,7 @@
                 });
             }
 
-            // 预置起始样式
+            // 预置起始样式（仅用于出现动画）
             function setInitialCharStyles(element, appearClass) {
                 const chars = element.querySelectorAll('.dt-char');
                 let transformValue = appearClass === 'dt-char-appear-left' ? 'translateX(-100px)' : 'translateX(100px)';
@@ -516,8 +531,8 @@
                 });
             }
 
-            // 依次为每个字符添加动画类，返回 Promise
-            function animateChars(element, className, staggerMs = 40, reverse = false) {
+            // 核心动画：依次为每个字符添加动画类（速度由容器属性控制）
+            function animateChars(element, className, reverse = false) {
                 return new Promise((resolve) => {
                     let chars = Array.from(element.querySelectorAll('.dt-char'));
                     if (chars.length === 0) {
@@ -528,10 +543,11 @@
 
                     let completed = 0;
                     const total = chars.length;
+                    const staggerMs = getStaggerMs(container);  // 根据速度档位获取间隔
 
                     chars.forEach((ch, idx) => {
                         setTimeout(() => {
-                            // 重置该字符的样式和动画
+                            // 重置样式并强制重绘
                             ch.style.animation = 'none';
                             void ch.offsetHeight;
                             ch.style.animation = '';
@@ -549,7 +565,7 @@
                         }, idx * staggerMs);
                     });
 
-                    // 所有动画最长等待时间
+                    // 安全后备
                     const maxWait = total * staggerMs + 1000;
                     setTimeout(() => {
                         if (completed !== total) resolve();
@@ -557,7 +573,7 @@
                 });
             }
 
-            // 切换片段
+            // 切换片段：旧元素消失 → 新元素出现
             async function switchToFragment(fragment, appearClass, reverse) {
                 if (isAnimating) return;
                 isAnimating = true;
@@ -572,7 +588,7 @@
                     newDiv.appendChild(fragment.cloneNode(true));
                     viewport.appendChild(newDiv);
                     setInitialCharStyles(newDiv, appearClass);
-                    await animateChars(newDiv, appearClass, 40, reverse);
+                    await animateChars(newDiv, appearClass, reverse);
                     isAnimating = false;
                     return;
                 }
@@ -580,9 +596,8 @@
                 // 并行播放所有旧元素的消失动画
                 const disappearPromises = oldDivs.map(old => {
                     resetChars(old);
-                    // 强制重排
                     void old.offsetHeight;
-                    return animateChars(old, disappearClass, 35, reverse);
+                    return animateChars(old, disappearClass, reverse);
                 });
                 await Promise.all(disappearPromises);
 
@@ -595,14 +610,24 @@
                 newDiv.appendChild(fragment.cloneNode(true));
                 viewport.appendChild(newDiv);
                 setInitialCharStyles(newDiv, appearClass);
-                await animateChars(newDiv, appearClass, 40, reverse);
+                await animateChars(newDiv, appearClass, reverse);
                 isAnimating = false;
             }
 
             function startExtraCarousel() {
                 if (intervalId) clearInterval(intervalId);
+
                 async function nextFragment() {
                     if (isAnimating) return;
+                    // 检查是否已达到最大切换次数
+                    if (switchCount >= maxSwitches) {
+                        if (intervalId) {
+                            clearInterval(intervalId);
+                            intervalId = null;
+                        }
+                        return;
+                    }
+
                     let fragment;
                     const isRandomMode = container.classList.contains('random-mode');
                     if (isRandomMode) {
@@ -614,7 +639,10 @@
                     const appearClass = getAppearClass();
                     const reverse = isReverseOrder();
                     await switchToFragment(fragment, appearClass, reverse);
+                    switchCount++;  // 切换成功，计数+1
                 }
+
+                // 立即显示第一个额外片段
                 nextFragment();
                 const intervalMs = parseInt(container.getAttribute('data-interval')) || 2500;
                 intervalId = setInterval(nextFragment, intervalMs);
@@ -627,7 +655,7 @@
                 void currentView.offsetHeight;
                 const disappearClass = getDisappearClass();
                 const reverse = isReverseOrder();
-                await animateChars(currentView, disappearClass, 40, reverse);
+                await animateChars(currentView, disappearClass, reverse);
                 currentView.remove();
                 startExtraCarousel();
             }
