@@ -12,8 +12,8 @@
         'info': '#3b82f6',  // 蓝色
         'muted': '#6c757d'  // 灰色
     };
-    const DEFAULT_MONO_COLOR = '#2c5f8a';   // 单色文本默认颜色
-    const DEFAULT_SEGMENT_COLOR = '#3b82f6';    // 多色片段默认颜色
+    const DEFAULT_MONO_COLOR = '#2c5f8a';
+    const DEFAULT_SEGMENT_COLOR = '#3b82f6';
 
     // 抖动速度映射表（data-speed 属性值 -> 动画周期秒数）
     const SPEED_MAP = {
@@ -30,18 +30,46 @@
     // 乱码字符池（默认）
     const DEFAULT_CHAR_POOL = "!@%￥……@￥*#&$%?+~|<>;:{}[]=+-_";
 
-    // 渐变色默认颜色序列（未提供 data-colors 时使用）
+    // 渐变色默认颜色序列
     const DEFAULT_GRADIENT_COLORS = ['#3b82f6', '#8b5cf6', '#ec489a', '#f97316', '#3b82f6'];
 
     // 独立抖动字符的随机延迟范围（秒）
     const INDIVIDUAL_DELAY_RANGE = 0.4;
     const INDIVIDUAL_DURATION_FACTOR_MIN = 0.85;
-    const INDIVIDUAL_DURATION_FACTOR_MAX = 1.35; // 实际为 +0.5 范围，逻辑: duration * (0.85 + random*0.5)
+    const INDIVIDUAL_DURATION_FACTOR_MAX = 1.35;
 
     // ======================== 工具函数 ========================
+
+    /** 确保关键帧存在（动态注入） */
+    function ensureKeyframes() {
+        let styleElement = document.getElementById('dt-engine-keyframes');
+        if (styleElement) return;
+
+        const keyframesCSS = `
+            @keyframes globalShake {
+                0% { transform: translate(0, 0) rotate(0deg); }
+                20% { transform: translate(-1.2px, 0.8px) rotate(-0.5deg); }
+                40% { transform: translate(1.2px, -0.6px) rotate(0.5deg); }
+                60% { transform: translate(-0.8px, 1px) rotate(-0.3deg); }
+                80% { transform: translate(1px, -0.8px) rotate(0.3deg); }
+                100% { transform: translate(0, 0) rotate(0deg); }
+            }
+            @keyframes individualShake {
+                0% { transform: translate(0, 0); }
+                25% { transform: translate(-1px, 1px); }
+                50% { transform: translate(1px, -1px); }
+                75% { transform: translate(0.5px, 0.8px); }
+                100% { transform: translate(0, 0); }
+            }
+        `;
+        styleElement = document.createElement('style');
+        styleElement.id = 'dt-engine-keyframes';
+        styleElement.textContent = keyframesCSS;
+        document.head.appendChild(styleElement);
+    }
+
     /**
-     * 应用单色文本颜色（根据 data-color 或 data-type 或默认值）
-     * @param {HTMLElement} element - 目标元素
+     * 应用单色文本颜色
      */
     function apply_mono_color(element) {
         let final_color = null;
@@ -60,11 +88,10 @@
 
     /**
      * 为 .color-segment 元素设置颜色
-     * 优先级：data-color > data-type > 默认蓝色
      */
     function init_color_segments() {
         document.querySelectorAll('.color-segment').forEach(segment => {
-            if (segment.style.color) return;    // 已有内联样式则跳过
+            if (segment.style.color) return;
             let seg_color = segment.getAttribute('data-color');
             let seg_type = segment.getAttribute('data-type');
             if (seg_color) {
@@ -96,7 +123,6 @@
             }
             if (color_array.length < 2) color_array.push('#3b82f6', '#a855f7');
 
-            // 生成唯一动画名称
             const anim_name = `changingColorAnim_${idx}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
             let keyframes = `@keyframes ${anim_name} { `;
             const step = 100 / (color_array.length - 1);
@@ -117,7 +143,7 @@
 
     /**
      * 初始化整体抖动（.shake-global）
-     * 使用 data-speed 控制速度，映射到 SPEED_MAP
+     * 依赖全局关键帧 globalShake
      */
     function init_global_shake() {
         const global_shakers = document.querySelectorAll('.shake-global');
@@ -132,7 +158,7 @@
 
     /**
      * 初始化独立字符抖动（.shake-individual）
-     * 将文本拆分为独立 span，每个 span 应用随机延迟和轻微随机时长
+     * 依赖关键帧 individualShake
      */
     function init_individual_shake() {
         const individual_shakers = document.querySelectorAll('.shake-individual');
@@ -140,8 +166,6 @@
             if (el.dataset.individualProcessed === 'true') return;
             const speed_attr = el.getAttribute('data-speed');
             let base_duration = SPEED_MAP[speed_attr] || DEFAULT_SPEED_VALUE;
-            const original_html = el.innerHTML;
-            if (el.querySelector('.indi-char')) return;
 
             const text_content = el.textContent;
             if (!text_content) return;
@@ -154,14 +178,12 @@
                 span.className = 'indi-char';
                 span.style.display = 'inline-block';
                 if (ch === ' ') {
-                    span.textContent = '\u00A0';    // 保留空格占位
+                    span.textContent = '\u00A0';
                     span.style.whiteSpace = 'pre';
                 } else {
                     span.textContent = ch;
                 }
-                // 随机延迟 0 ~ 0.4s
                 const random_delay = (Math.random() * INDIVIDUAL_DELAY_RANGE).toFixed(2) + 's';
-                // 时长浮动 ±25% 左右 (0.85 ~ 1.35)
                 const final_duration = base_duration * (INDIVIDUAL_DURATION_FACTOR_MIN + Math.random() * 0.5);
                 span.style.animation = `individualShake ${final_duration}s infinite ease-in-out`;
                 span.style.animationDelay = random_delay;
@@ -174,21 +196,13 @@
     }
 
     /**
-     * 从字符池中随机取一个字符
-     * @param {string} pool - 字符池字符串
-     * @returns {string} 随机字符
+     * 乱码相关函数
      */
     function get_random_char_from_pool(pool) {
         if (!pool || pool.length === 0) return "�";
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    /**
-     * 将原始文本混淆为乱码
-     * @param {string} original - 原始文本
-     * @param {string} charset - 乱码字符集
-     * @returns {string} 混淆后的文本
-     */
     function obfuscate_text(original, charset) {
         const pool = (charset && charset.length > 0) ? charset : DEFAULT_CHAR_POOL;
         let result = '';
@@ -203,10 +217,6 @@
         return result;
     }
 
-    /**
-     * 应用乱码效果（.obfuscated-text[data-obfuscate="true"]）
-     * 检查父级是否有 data-deobfuscate="true" 来决定是否显示原文
-     */
     function apply_obfuscation() {
         const obfuscated_elements = document.querySelectorAll('.obfuscated-text[data-obfuscate="true"]');
         obfuscated_elements.forEach(el => {
@@ -244,9 +254,11 @@
     }
 
     /**
-     * 主入口：初始化所有效果
+     * 主入口：确保关键帧存在，然后初始化所有效果
      */
     function init_all_effects() {
+        ensureKeyframes();  // 注入抖动动画关键帧
+
         // 单色文本
         document.querySelectorAll('.mono-color').forEach(el => {
             if (!el.style.color) apply_mono_color(el);
@@ -259,12 +271,14 @@
         init_global_shake();
         // 独立字符抖动
         init_individual_shake();
-        // 乱码混淆（需最后执行，避免干扰其他效果）
+        // 乱码混淆
         apply_obfuscation();
     }
 
     // 监听 DOM 加载完成
-    window.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init_all_effects);
+    } else {
         init_all_effects();
-    });
+    }
 })();
