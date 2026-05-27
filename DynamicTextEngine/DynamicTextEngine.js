@@ -6,14 +6,14 @@
 (function () {
     // 语义类型与颜色映射（支持 data-type 属性）
     const TYPE_COLOR_MAP = {
-        'warning': '#f97316',   // 橙色
-        'error': '#dc2626', // 红色
-        'success': '#10b981',   // 绿色
-        'info': '#3b82f6',  // 蓝色
-        'muted': '#6c757d'  // 灰色
+        'warning': 'rgba(249, 115, 22, 1)', // 橙色
+        'error': 'rgba(220, 38, 38, 1)',    // 红色
+        'success': 'rgba(16, 185, 129, 1)', // 绿色
+        'info': 'rgba(59, 130, 246, 1)',    // 蓝色
+        'muted': 'rgba(108, 117, 125, 1)'   // 灰色
     };
-    const DEFAULT_MONO_COLOR = '#2c5f8a';
-    const DEFAULT_SEGMENT_COLOR = '#3b82f6';
+    const DEFAULT_MONO_COLOR = 'rgba(44, 95, 138, 1)';
+    const DEFAULT_SEGMENT_COLOR = 'rgba(59, 130, 246, 1)';
 
     // 抖动速度映射表（data-speed 属性值 -> 动画周期秒数）
     const SPEED_MAP = {
@@ -31,7 +31,13 @@
     const DEFAULT_CHAR_POOL = "!@%￥……@￥*#&$%?+~|<>;:{}[]=+-_";
 
     // 渐变色默认颜色序列
-    const DEFAULT_GRADIENT_COLORS = ['#3b82f6', '#8b5cf6', '#ec489a', '#f97316', '#3b82f6'];
+    const DEFAULT_GRADIENT_COLORS = [
+        'rgba(59, 130, 246, 1)',
+        'rgba(139, 92, 246, 1)',
+        'rgba(236, 72, 154, 1)',
+        'rgba(249, 115, 22, 1)',
+        'rgba(59, 130, 246, 1)'
+    ];
 
     // 独立抖动字符的随机延迟范围（秒）
     const INDIVIDUAL_DELAY_RANGE = 0.4;
@@ -39,6 +45,50 @@
     const INDIVIDUAL_DURATION_FACTOR_MAX = 1.35;
 
     // ======================== 工具函数 ========================
+
+    // 将任意颜色格式转换为 rgba(r, g, b, a) 字符串
+    function normalizeColorToRgba(color) {
+        if (!color) return DEFAULT_MONO_COLOR;
+
+        // 已经是 rgba 格式，直接返回（确保格式正确）
+        if (/^rgba?\(/i.test(color)) {
+            // 如果传入的是 rgb(...) 则补全 alpha=1
+            if (color.startsWith('rgb(') && !color.startsWith('rgba')) {
+                return color.replace('rgb(', 'rgba(').replace(')', ', 1)');
+            }
+            return color;
+        }
+
+        // 创建临时元素，利用浏览器计算颜色
+        const temp = document.createElement('div');
+        temp.style.color = color;
+        temp.style.display = 'none';
+        document.body.appendChild(temp);
+        const computedColor = getComputedStyle(temp).color; // 返回 rgb(r, g, b) 或 rgba(...)
+        document.body.removeChild(temp);
+
+        if (computedColor && computedColor !== 'rgba(0, 0, 0, 0)') {
+            // 如果是 rgb(...) 转为 rgba(..., 1)
+            if (computedColor.startsWith('rgb(')) {
+                return computedColor.replace('rgb(', 'rgba(').replace(')', ', 1)');
+            }
+            return computedColor;
+        }
+
+        // fallback: 尝试 canvas 方法
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = color;
+        const canvasColor = ctx.fillStyle;
+        if (canvasColor && canvasColor !== '#000000') {
+            // canvas 返回的是 rgb 或 rgba
+            if (canvasColor.startsWith('rgb')) {
+                return canvasColor;
+            }
+        }
+        return DEFAULT_MONO_COLOR;
+    }
+
 
     /** 确保关键帧存在（动态注入） */
     function ensureKeyframes() {
