@@ -194,33 +194,33 @@
     /**
      * 应用单色文本颜色
      */
-    function apply_mono_color(element) {
-        let final_color = null;
-        const color_attr = element.getAttribute('data-color');
-        const type_attr = element.getAttribute('data-type');
+    function applyMonoColor(element) {
+        let finalColor = null;
+        const colorAttr = element.getAttribute('data-color');
+        const typeAttr = element.getAttribute('data-type');
 
-        if (color_attr) {
-            final_color = color_attr;
-        } else if (type_attr && TYPE_COLOR_MAP[type_attr]) {
-            final_color = TYPE_COLOR_MAP[type_attr];
+        if (colorAttr) {
+            finalColor = colorAttr;
+        } else if (typeAttr && TYPE_COLOR_MAP[typeAttr]) {
+            finalColor = TYPE_COLOR_MAP[typeAttr];
         } else {
-            final_color = DEFAULT_MONO_COLOR;
+            finalColor = DEFAULT_MONO_COLOR;
         }
-        element.style.color = final_color;
+        element.style.color = finalColor;
     }
 
     /**
      * 为 .color-segment 元素设置颜色
      */
-    function init_color_segments() {
+    function initColorSegments() {
         document.querySelectorAll('.color-segment').forEach(segment => {
             if (segment.style.color) return;
-            let seg_color = segment.getAttribute('data-color');
-            let seg_type = segment.getAttribute('data-type');
-            if (seg_color) {
-                segment.style.color = seg_color;
-            } else if (seg_type && TYPE_COLOR_MAP[seg_type]) {
-                segment.style.color = TYPE_COLOR_MAP[seg_type];
+            let segColor = segment.getAttribute('data-color');
+            let segType = segment.getAttribute('data-type');
+            if (segColor) {
+                segment.style.color = segColor;
+            } else if (segType && TYPE_COLOR_MAP[segType]) {
+                segment.style.color = TYPE_COLOR_MAP[segType];
             } else {
                 segment.style.color = DEFAULT_SEGMENT_COLOR;
             }
@@ -230,48 +230,48 @@
     /**
      * 动态生成渐变色动画（@keyframes）并应用到 .changing-color 元素
      */
-    function init_changing_colors() {
+    function initChangingColors() {
         const changers = document.querySelectorAll('.changing-color');
         changers.forEach((el, idx) => {
             if (el.dataset.animationApplied === 'true') return;
 
-            let colors_str = el.getAttribute('data-colors');
+            let colorsStr = el.getAttribute('data-colors');
             let duration = el.getAttribute('data-duration') || '3s';
-            let color_array = [];
+            let colorArray = [];
 
-            if (colors_str) {
+            if (colorsStr) {
                 // 使用正则匹配所有颜色值: rgba(...)、rgb(...)、#xxxxxx、颜色名
                 const colorRegex = /(?:rgba?\([^)]+\)|#[0-9a-fA-F]+|[a-z]+)/gi;
-                const matches = colors_str.match(colorRegex);
+                const matches = colorsStr.match(colorRegex);
                 if (matches && matches.length) {
-                    color_array = matches.map(c => normalizeColorToRgba(c.trim()));
+                    colorArray = matches.map(c => normalizeColorToRgba(c.trim()));
                 }
             }
 
             // 如果仍然没有有效的颜色数组，使用默认渐变
-            if (!color_array.length) {
-                color_array = [...DEFAULT_GRADIENT_COLORS];
+            if (!colorArray.length) {
+                colorArray = [...DEFAULT_GRADIENT_COLORS];
             }
-            if (color_array.length < 2) {
-                color_array.push('rgba(59,130,246,1)', 'rgba(168,85,247,1)');
+            if (colorArray.length < 2) {
+                colorArray.push('rgba(59,130,246,1)', 'rgba(168,85,247,1)');
             }
 
-            const anim_name = `changingColorAnim_${idx}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-            let keyframes = `@keyframes ${anim_name} { `;
-            const step = 100 / (color_array.length - 1);
-            color_array.forEach((color, i) => {
+            const animName = `changingColorAnim_${idx}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+            let keyframes = `@keyframes ${animName} { `;
+            const step = 100 / (colorArray.length - 1);
+            colorArray.forEach((color, i) => {
                 const percent = i * step;
                 // 确保颜色值内部无多余空格（CSS 严格模式）
                 const cleanColor = color.replace(/\s/g, '');
                 keyframes += `${percent}% { color: ${cleanColor}; } `;
             });
-            keyframes += `100% { color: ${color_array[0].replace(/\s/g, '')}; } }`;
+            keyframes += `100% { color: ${colorArray[0].replace(/\s/g, '')}; } }`;
 
-            const style_sheet = document.createElement('style');
-            style_sheet.textContent = keyframes;
-            document.head.appendChild(style_sheet);
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = keyframes;
+            document.head.appendChild(styleSheet);
 
-            el.style.animation = `${anim_name} ${duration} infinite ease-in-out`;
+            el.style.animation = `${animName} ${duration} infinite ease-in-out`;
             el.dataset.animationApplied = 'true';
         });
     }
@@ -281,12 +281,12 @@
      * 初始化整体抖动（.shake-global）
      * 依赖全局关键帧 globalShake
      */
-    function init_global_shake() {
-        const global_shakers = document.querySelectorAll('.shake-global');
-        global_shakers.forEach(el => {
+    function initGlobalShake() {
+        const globalShakers = document.querySelectorAll('.shake-global');
+        globalShakers.forEach(el => {
             if (el.dataset.shakeProcessed === 'true') return;
-            let speed_attr = el.getAttribute('data-speed');
-            let duration = SPEED_MAP[speed_attr] || DEFAULT_SPEED_VALUE;
+            let speedAttr = el.getAttribute('data-speed');
+            let duration = SPEED_MAP[speedAttr] || DEFAULT_SPEED_VALUE;
             el.style.animation = `globalShake ${duration}s infinite ease-in-out`;
             el.dataset.shakeProcessed = 'true';
         });
@@ -296,16 +296,16 @@
      * 初始化独立字符抖动（.shake-individual）
      * 依赖关键帧 individualShake
      */
-    function init_individual_shake() {
-        const individual_shakers = document.querySelectorAll('.shake-individual');
-        individual_shakers.forEach(el => {
+    function initIndividualShake() {
+        const individualShakers = document.querySelectorAll('.shake-individual');
+        individualShakers.forEach(el => {
             if (el.dataset.individualProcessed === 'true') return;
-            const speed_attr = el.getAttribute('data-speed');
-            let base_duration = SPEED_MAP[speed_attr] || DEFAULT_SPEED_VALUE;
+            const speedAttr = el.getAttribute('data-speed');
+            let baseDuration = SPEED_MAP[speedAttr] || DEFAULT_SPEED_VALUE;
 
-            const text_content = el.textContent;
-            if (!text_content) return;
-            const chars = text_content.split('');
+            const textContent = el.textContent;
+            if (!textContent) return;
+            const chars = textContent.split('');
             if (chars.length === 0) return;
 
             const fragment = document.createDocumentFragment();
@@ -319,10 +319,10 @@
                 } else {
                     span.textContent = ch;
                 }
-                const random_delay = (Math.random() * INDIVIDUAL_DELAY_RANGE).toFixed(2) + 's';
-                const final_duration = base_duration * (INDIVIDUAL_DURATION_FACTOR_MIN + Math.random() * 0.5);
-                span.style.animation = `individualShake ${final_duration}s infinite ease-in-out`;
-                span.style.animationDelay = random_delay;
+                const randomDelay = (Math.random() * INDIVIDUAL_DELAY_RANGE).toFixed(2) + 's';
+                const finalDuration = baseDuration * (INDIVIDUAL_DURATION_FACTOR_MIN + Math.random() * 0.5);
+                span.style.animation = `individualShake ${finalDuration}s infinite ease-in-out`;
+                span.style.animationDelay = randomDelay;
                 fragment.appendChild(span);
             });
             el.innerHTML = '';
@@ -334,12 +334,12 @@
     /**
      * 乱码相关函数
      */
-    function get_random_char_from_pool(pool) {
+    function getRandomCharFromPool(pool) {
         if (!pool || pool.length === 0) return "�";
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function obfuscate_text(original, charset) {
+    function obfuscateText(original, charset) {
         const pool = (charset && charset.length > 0) ? charset : DEFAULT_CHAR_POOL;
         let result = '';
         for (let i = 0; i < original.length; i++) {
@@ -347,50 +347,50 @@
             if (char === ' ' || char === '\n' || char === '\t') {
                 result += char;
             } else {
-                result += get_random_char_from_pool(pool);
+                result += getRandomCharFromPool(pool);
             }
         }
         return result;
     }
 
-    function apply_obfuscation() {
-        const obfuscated_elements = document.querySelectorAll('.obfuscated-text[data-obfuscate="true"]');
-        obfuscated_elements.forEach(el => {
-            let is_deobfuscated = false;
+    function applyObfuscation() {
+        const obfuscatedElements = document.querySelectorAll('.obfuscated-text[data-obfuscate="true"]');
+        obfuscatedElements.forEach(el => {
+            let isDeobfuscated = false;
             let parent = el.parentElement;
             while (parent) {
                 if (parent.hasAttribute && parent.getAttribute('data-deobfuscate') === 'true') {
-                    is_deobfuscated = true;
+                    isDeobfuscated = true;
                     break;
                 }
                 parent = parent.parentElement;
             }
 
-            let original_text = el.getAttribute('data-original-text');
-            if (!original_text) {
-                original_text = el.textContent;
-                el.setAttribute('data-original-text', original_text);
+            let originalText = el.getAttribute('data-original-text');
+            if (!originalText) {
+                originalText = el.textContent;
+                el.setAttribute('data-original-text', originalText);
             }
 
-            if (is_deobfuscated) {
-                if (el.textContent !== original_text) {
-                    el.textContent = original_text;
+            if (isDeobfuscated) {
+                if (el.textContent !== originalText) {
+                    el.textContent = originalText;
                 }
                 el.classList.add('deobfuscated-clean');
                 return;
             }
 
             let charset = el.getAttribute('data-charset') || DEFAULT_CHAR_POOL;
-            const obfuscated_content = obfuscate_text(original_text, charset);
-            if (el.textContent !== obfuscated_content) {
-                el.textContent = obfuscated_content;
+            const obfuscatedContent = obfuscateText(originalText, charset);
+            if (el.textContent !== obfuscatedContent) {
+                el.textContent = obfuscatedContent;
             }
             el.classList.remove('deobfuscated-clean');
         });
     }
 
     // 文本方向切换与片段轮播
-    function init_text_switch() {
+    function initTextSwitch() {
         // 速度档位映射（字符动画间隔毫秒）
         const SPEED_STAGGER_MAP = {
             'fastest': 15,
@@ -668,31 +668,31 @@
     /**
      * 主入口：确保关键帧存在，然后初始化所有效果
      */
-    function init_all_effects() {
+    function initAllEffects() {
         ensureKeyframes();  // 注入抖动动画关键帧
 
         // 单色文本
         document.querySelectorAll('.mono-color').forEach(el => {
-            if (!el.style.color) apply_mono_color(el);
+            if (!el.style.color) applyMonoColor(el);
         });
         // 多色片段
-        init_color_segments();
+        initColorSegments();
         // 渐变动画
-        init_changing_colors();
+        initChangingColors();
         // 整体抖动
-        init_global_shake();
+        initGlobalShake();
         // 独立字符抖动
-        init_individual_shake();
+        initIndividualShake();
         // 乱码混淆
-        apply_obfuscation();
+        applyObfuscation();
         // 文本方向切换与片段轮播
-        init_text_switch();
+        initTextSwitch();
     }
 
     // 监听 DOM 加载完成
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init_all_effects);
+        document.addEventListener('DOMContentLoaded', initAllEffects);
     } else {
-        init_all_effects();
+        initAllEffects();
     }
 })();
