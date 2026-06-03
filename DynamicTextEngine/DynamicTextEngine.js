@@ -4,6 +4,8 @@
  */
 
 (function () {
+    'use strict';
+
     // 语义类型与颜色映射（支持 data-type 属性）
     const TYPE_COLOR_MAP = {
         'warning': 'rgba(249, 115, 22, 1)', // 橙色
@@ -52,7 +54,7 @@
 
         // 已经是 rgba 格式，直接返回（确保格式正确）
         if (/^rgba?\(/i.test(color)) {
-            // 如果传入的是 rgb(...) 则补全 alpha=1
+        // 如果传入的是 rgb(...) 则补全 alpha=1
             if (color.startsWith('rgb(') && !color.startsWith('rgba')) {
                 return color.replace('rgb(', 'rgba(').replace(')', ', 1)');
             }
@@ -88,7 +90,6 @@
         }
         return DEFAULT_MONO_COLOR;
     }
-
 
     /** 确保关键帧存在（动态注入） */
     function ensureKeyframes() {
@@ -230,6 +231,7 @@
 
     /**
      * 动态生成渐变色动画（@keyframes）并应用到 .changing-color 元素
+     * 同时记录生成的 style 元素到该元素的 _keyframeStyle 属性，以便清理
      * @param {Document|Element} scope - 查询作用域，默认为 document
      */
     function initChangingColors(scope = document) {
@@ -272,12 +274,13 @@
             const styleSheet = document.createElement('style');
             styleSheet.textContent = keyframes;
             document.head.appendChild(styleSheet);
+            // 记录样式元素到元素本身，便于后续清理
+            el._keyframeStyle = styleSheet;
 
             el.style.animation = `${animName} ${duration} infinite ease-in-out`;
             el.dataset.animationApplied = 'true';
         });
     }
-
 
     /**
      * 初始化整体抖动（.shake-global）
@@ -397,7 +400,7 @@
         });
     }
 
-    // 文本方向切换与片段轮播
+    // 文本方向切换与片段轮播（限定作用域，并记录定时器）
     function initTextSwitch(scope = document) {
         // 速度档位映射（字符动画间隔毫秒）
         const SPEED_STAGGER_MAP = {
@@ -500,6 +503,10 @@
             let currentFragmentIndex = 0;
             let switchCount = 0;    // 已切换次数
             const maxSwitches = parseInt(container.getAttribute('data-max-switches')) || Infinity;
+
+            // 将定时器 ID 存储到容器属性上，供 destroy 清理
+            container._switchIntervalId = null;
+            container._switchTimeoutId = null;
 
             // 获取配置
             function getDisappearClass() {
@@ -632,6 +639,7 @@
                         if (intervalId) {
                             clearInterval(intervalId);
                             intervalId = null;
+                            container._switchIntervalId = null;
                         }
                         return;
                     }
@@ -654,6 +662,7 @@
                 nextFragment();
                 const intervalMs = parseInt(container.getAttribute('data-interval')) || 2500;
                 intervalId = setInterval(nextFragment, intervalMs);
+                container._switchIntervalId = intervalId;
             }
 
             async function startDisappear() {
@@ -669,7 +678,8 @@
             }
 
             const delay = parseInt(container.getAttribute('data-delay')) || 1000;
-            setTimeout(startDisappear, delay);
+            const timeoutId = setTimeout(startDisappear, delay);
+            container._switchTimeoutId = timeoutId;
         });
     }
 
@@ -697,6 +707,63 @@
     }
 
     /**
+     * 销毁指定容器内的所有动态效果，清理定时器和动态样式
+     * @param {Element} container - 目标容器元素
+     */
+    function destroyContainer(container) {
+        // 1. 清理 .text-switch 的定时器
+        const switches = container.querySelectorAll('.text-switch');
+        switches.forEach(sw => {
+            if (sw._switchIntervalId) {
+                clearInterval(sw._switchIntervalId);
+                sw._switchIntervalId = null;
+            }
+            if (sw._switchTimeoutId) {
+                clearTimeout(sw._switchTimeoutId);
+                sw._switchTimeoutId = null;
+            }
+        });
+
+        // 2. 清理动态渐变色 keyframes 对应的 <style>
+        const changers = container.querySelectorAll('.changing-color');
+        changers.forEach(el => {
+            if (el._keyframeStyle) {
+                el._keyframeStyle.remove();
+                delete el._keyframeStyle;
+            }
+            // 可选：清除动画样式和标记，以便重新初始化
+            el.style.animation = '';
+            delete el.dataset.animationApplied;
+        });
+
+        // 3. 可选：清除其他效果的数据标记（方便重新初始化）
+        const monos = container.querySelectorAll('.mono-color');
+        monos.forEach(el => {
+            // 不清除颜色样式，只清除标记？实际上样式是内联的，可以不清
+        });
+        const segments = container.querySelectorAll('.color-segment');
+        segments.forEach(el => {
+            // 不清除内联颜色
+        });
+        const globalShakers = container.querySelectorAll('.shake-global');
+        globalShakers.forEach(el => {
+            delete el.dataset.shakeProcessed;
+        });
+        const individualShakers = container.querySelectorAll('.shake-individual');
+        individualShakers.forEach(el => {
+            delete el.dataset.individualProcessed;
+        });
+        const obfuscated = container.querySelectorAll('.obfuscated-text');
+        obfuscated.forEach(el => {
+            // 保留原始文本，不清除标记，因为数据标记不影响内存
+        });
+        const switchesAgain = container.querySelectorAll('.text-switch');
+        switchesAgain.forEach(el => {
+            delete el.dataset.switchInitialized;
+        });
+    }
+
+    /**
      * 主入口：确保关键帧存在，然后遍历所有 .dynamic-text-engine 容器进行初始化
      */
     function initAllEffects() {
@@ -704,15 +771,16 @@
 
         const containers = document.querySelectorAll('.dynamic-text-engine');
         if (containers.length === 0) {
-            // 如果没有找到指定容器无操作
+            // 没有容器时静默返回
             return;
         }
         containers.forEach(container => processContainer(container));
     }
 
-    // 暴露刷新接口（已被标记的不会重复处理）
+    // 暴露接口
     window.DynamicTextEngine = {
         refresh: initAllEffects,
+        destroy: destroyContainer
     };
 
     // 监听 DOM 加载完成
