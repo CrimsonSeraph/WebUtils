@@ -689,6 +689,11 @@
         initTextSwitch();
     }
 
+    // 暴露刷新接口（已被标记的不会重复处理）
+    window.DynamicTextEngine = {
+        refresh: initAllEffects,
+    };
+
     // 监听 DOM 加载完成
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initAllEffects);
