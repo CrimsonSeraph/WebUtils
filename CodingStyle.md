@@ -105,6 +105,8 @@ WebUtils/
 - 函数应有明确职责，长度建议不超过 50 行。
 - 事件监听统一在 `DOMContentLoaded` 中初始化。
 - 使用 `data-*` 属性进行配置，而不是通过 JS 修改类名。
+- **作用域限定**：所有 DOM 查询和操作应限定在特定的容器内（例如 `.dynamic-text-engine`），避免影响页面其他区域。容器选择器应通过配置或常量定义，不得直接使用全局 `document.querySelectorAll` 而不加范围限制。
+- **暴露接口**：每个模块应暴露至少一个初始化或刷新函数（如 `init(container)` 或 `refresh()`），允许外部在容器动态添加后重新应用效果。接口挂载在全局对象（如 `window.MyModule`）上，便于按需调用。
 
 ```javascript
 (function() {
@@ -112,16 +114,27 @@ WebUtils/
 
     // 常量使用 UPPER_SNAKE_CASE
     const DEFAULT_COLOR = '#2c5f8a';
+    const CONTAINER_SELECTOR = '.dynamic-text-engine';
 
-    // 函数命名 camelCase
-    function applyMonoColor(element) {
-        const color = element.getAttribute('data-color') || DEFAULT_COLOR;
-        element.style.color = color;
+    // 函数命名 camelCase，接收容器作为参数
+    function applyMonoColor(container) {
+        container.querySelectorAll('.mono-color').forEach(element => {
+            const color = element.getAttribute('data-color') || DEFAULT_COLOR;
+            element.style.color = color;
+        });
     }
+
+    // 暴露给外部的接口
+    window.DynamicTextEngine = {
+        refresh: function() {
+            const containers = document.querySelectorAll(CONTAINER_SELECTOR);
+            containers.forEach(applyMonoColor);
+        }
+    };
 
     // DOM 加载完成后初始化
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.mono-color').forEach(applyMonoColor);
+        window.DynamicTextEngine.refresh();
     });
 })();
 ```

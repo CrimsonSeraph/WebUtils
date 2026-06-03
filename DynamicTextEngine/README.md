@@ -25,6 +25,14 @@
 
 ### 2. 使用效果类
 
+给需要应用动效引擎的容器添加 .dynamic-text-engine 类。如：  
+
+```html
+<div class="dynamic-text-engine">
+    <!-- 你的文本元素 -->
+</div>
+```
+
 在任意文本元素上添加对应的 CSS 类，并配置相应 `data-*` 属性。
 
 #### 单色文本
