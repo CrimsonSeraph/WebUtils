@@ -105,8 +105,12 @@ WebUtils/
 - 函数应有明确职责，长度建议不超过 50 行。
 - 事件监听统一在 `DOMContentLoaded` 中初始化。
 - 使用 `data-*` 属性进行配置，而不是通过 JS 修改类名。
-- **作用域限定**：所有 DOM 查询和操作应限定在特定的容器内（例如 `.dynamic-text-engine`），避免影响页面其他区域。容器选择器应通过配置或常量定义，不得直接使用全局 `document.querySelectorAll` 而不加范围限制。
-- **暴露接口**：每个模块应暴露至少一个初始化或刷新函数（如 `init(container)` 或 `refresh()`），允许外部在容器动态添加后重新应用效果。接口挂载在全局对象（如 `window.MyModule`）上，便于按需调用。
+- **作用域限定**：所有 DOM 查询和操作应限定在特定的容器内（例如 `.dynamic-text-engine`），避免影响页面其他区域。容器选择器应通过常量定义，不得直接使用全局 `document.querySelectorAll` 而不加范围限制。
+- **暴露接口**：每个模块必须暴露一个全局对象（如 `window.MyModule`），至少提供以下两个方法：
+  - `refresh()`: 重新扫描页面中所有符合容器选择器的元素，初始化尚未处理的效果（已处理过的应跳过）。该方法应幂等，可多次调用。
+  - `destroy(container)`: 接收一个容器 DOM 元素，清除该容器内的所有动态资源（定时器、事件监听、动态注入的样式等），并重置内部标记，以便后续重新初始化。该方法应确保无内存泄漏。
+- **生命周期管理**：对于创建了定时器（`setInterval`/`setTimeout`）、动态样式（`<style>`）、动画监听器等资源的模块，必须在 `destroy` 方法中予以清理。动态样式建议通过元素属性（如 `_keyframeStyle`）提前记录，以便精确移除。
+- **示例代码**：
 
 ```javascript
 (function() {
@@ -124,17 +128,32 @@ WebUtils/
         });
     }
 
+    function destroyContainer(container) {
+        // 清理定时器、动态样式等
+        const intervals = container._intervals || [];
+        intervals.forEach(clearInterval);
+        // 移除动态样式
+        if (container._dynamicStyle) {
+            container._dynamicStyle.remove();
+        }
+        // 重置标记
+        container.querySelectorAll('.mono-color').forEach(el => {
+            delete el.dataset.processed;
+        });
+    }
+
     // 暴露给外部的接口
-    window.DynamicTextEngine = {
+    window.MyModule = {
         refresh: function() {
             const containers = document.querySelectorAll(CONTAINER_SELECTOR);
             containers.forEach(applyMonoColor);
-        }
+        },
+        destroy: destroyContainer
     };
 
     // DOM 加载完成后初始化
     document.addEventListener('DOMContentLoaded', () => {
-        window.DynamicTextEngine.refresh();
+        window.MyModule.refresh();
     });
 })();
 ```
