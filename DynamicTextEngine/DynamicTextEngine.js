@@ -211,9 +211,10 @@
 
     /**
      * 为 .color-segment 元素设置颜色
+     * @param {Document|Element} scope - 查询作用域，默认为 document
      */
-    function initColorSegments() {
-        document.querySelectorAll('.color-segment').forEach(segment => {
+    function initColorSegments(scope = document) {
+        scope.querySelectorAll('.color-segment').forEach(segment => {
             if (segment.style.color) return;
             let segColor = segment.getAttribute('data-color');
             let segType = segment.getAttribute('data-type');
@@ -229,9 +230,10 @@
 
     /**
      * 动态生成渐变色动画（@keyframes）并应用到 .changing-color 元素
+     * @param {Document|Element} scope - 查询作用域，默认为 document
      */
-    function initChangingColors() {
-        const changers = document.querySelectorAll('.changing-color');
+    function initChangingColors(scope = document) {
+        const changers = scope.querySelectorAll('.changing-color');
         changers.forEach((el, idx) => {
             if (el.dataset.animationApplied === 'true') return;
 
@@ -280,9 +282,10 @@
     /**
      * 初始化整体抖动（.shake-global）
      * 依赖全局关键帧 globalShake
+     * @param {Document|Element} scope - 查询作用域，默认为 document
      */
-    function initGlobalShake() {
-        const globalShakers = document.querySelectorAll('.shake-global');
+    function initGlobalShake(scope = document) {
+        const globalShakers = scope.querySelectorAll('.shake-global');
         globalShakers.forEach(el => {
             if (el.dataset.shakeProcessed === 'true') return;
             let speedAttr = el.getAttribute('data-speed');
@@ -295,9 +298,10 @@
     /**
      * 初始化独立字符抖动（.shake-individual）
      * 依赖关键帧 individualShake
+     * @param {Document|Element} scope - 查询作用域，默认为 document
      */
-    function initIndividualShake() {
-        const individualShakers = document.querySelectorAll('.shake-individual');
+    function initIndividualShake(scope = document) {
+        const individualShakers = scope.querySelectorAll('.shake-individual');
         individualShakers.forEach(el => {
             if (el.dataset.individualProcessed === 'true') return;
             const speedAttr = el.getAttribute('data-speed');
@@ -353,8 +357,12 @@
         return result;
     }
 
-    function applyObfuscation() {
-        const obfuscatedElements = document.querySelectorAll('.obfuscated-text[data-obfuscate="true"]');
+    /**
+     * 应用乱码混淆（限定作用域）
+     * @param {Document|Element} scope - 查询作用域，默认为 document
+     */
+    function applyObfuscation(scope = document) {
+        const obfuscatedElements = scope.querySelectorAll('.obfuscated-text[data-obfuscate="true"]');
         obfuscatedElements.forEach(el => {
             let isDeobfuscated = false;
             let parent = el.parentElement;
@@ -390,7 +398,7 @@
     }
 
     // 文本方向切换与片段轮播
-    function initTextSwitch() {
+    function initTextSwitch(scope = document) {
         // 速度档位映射（字符动画间隔毫秒）
         const SPEED_STAGGER_MAP = {
             'fastest': 15,
@@ -448,7 +456,7 @@
             document.head.appendChild(charStyle);
         }
 
-        const containers = document.querySelectorAll('.text-switch:not([data-switch-initialized])');
+        const containers = scope.querySelectorAll('.text-switch:not([data-switch-initialized])');
 
         containers.forEach(container => {
             container.setAttribute('data-switch-initialized', 'true');
@@ -666,27 +674,40 @@
     }
 
     /**
-     * 主入口：确保关键帧存在，然后初始化所有效果
+     * 处理单个容器内的所有动态文本效果
+     * @param {Element} container - 目标容器元素（必须具有 .dynamic-text-engine 类）
      */
-    function initAllEffects() {
-        ensureKeyframes();  // 注入抖动动画关键帧
-
+    function processContainer(container) {
         // 单色文本
-        document.querySelectorAll('.mono-color').forEach(el => {
+        container.querySelectorAll('.mono-color').forEach(el => {
             if (!el.style.color) applyMonoColor(el);
         });
         // 多色片段
-        initColorSegments();
+        initColorSegments(container);
         // 渐变动画
-        initChangingColors();
+        initChangingColors(container);
         // 整体抖动
-        initGlobalShake();
+        initGlobalShake(container);
         // 独立字符抖动
-        initIndividualShake();
+        initIndividualShake(container);
         // 乱码混淆
-        applyObfuscation();
+        applyObfuscation(container);
         // 文本方向切换与片段轮播
-        initTextSwitch();
+        initTextSwitch(container);
+    }
+
+    /**
+     * 主入口：确保关键帧存在，然后遍历所有 .dynamic-text-engine 容器进行初始化
+     */
+    function initAllEffects() {
+        ensureKeyframes();  // 注入全局抖动动画关键帧
+
+        const containers = document.querySelectorAll('.dynamic-text-engine');
+        if (containers.length === 0) {
+            // 如果没有找到指定容器无操作
+            return;
+        }
+        containers.forEach(container => processContainer(container));
     }
 
     // 暴露刷新接口（已被标记的不会重复处理）
